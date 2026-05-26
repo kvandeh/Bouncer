@@ -1,0 +1,12 @@
+**/.claude
+**/__pycache__
+**/.pyc
+**/.env
+**/**.db
+eval/fixtures/*.json
+eval/eval_run*.log
+mutation-session.sqlite
+.pytest_cache/
+coverage.xml
+.coverage
+**/.ruff_cache

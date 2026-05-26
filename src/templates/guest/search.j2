@@ -1,0 +1,205 @@
+{% extends "base.j2" %}
+{% block title %}{{ queue.name or 'Join the queue' }} — Bouncer{% endblock %}
+
+{% block content %}
+<div
+  x-data="{
+    query: '',
+    results: [],
+    loading: false,
+    cache: {},
+    toast: null,
+    toastOk: true,
+    toastLoading: false,
+    toastTimer: null,
+    ticker: { playing: false, track: null, votes: 0, required: 0, skip_enabled: false, message: '' },
+    voted: false,
+    swipe: {},
+
+    showToast(msg, ok) {
+      this.toast = msg; this.toastOk = ok; this.toastLoading = false
+      if (this.toastTimer) clearTimeout(this.toastTimer)
+      this.toastTimer = setTimeout(() => { this.toast = null }, 3500)
+    },
+
+    async search() {
+      if (!this.query.trim()) { this.results = []; return }
+      if (this.cache[this.query]) { this.results = this.cache[this.query]; return }
+      this.loading = true
+      try {
+        const r = await fetch('/api/q/{{ code }}/search?query=' + encodeURIComponent(this.query))
+        if (r.ok) {
+          this.results = await r.json()
+          this.cache[this.query] = this.results
+        } else {
+          this.results = []
+          const body = await r.json().catch(() => ({}))
+          this.showToast(body.detail || 'Search failed (' + r.status + ')', false)
+        }
+      } catch { this.results = []; this.showToast('Connection error', false) }
+      this.loading = false
+    },
+
+    async request(trackId, name) {
+      this.toast = 'Adding…'; this.toastOk = true; this.toastLoading = true
+      if (this.toastTimer) clearTimeout(this.toastTimer)
+      try {
+        const r = await fetch('/api/q/{{ code }}/request', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ track_id: trackId })
+        })
+        const data = r.ok ? await r.json() : { allowed: false, reason: 'Server error' }
+        if (data.allowed) {
+          this.showToast('Added: ' + name, true)
+          this.results = this.results.filter(t => t.id !== trackId)
+          delete this.cache[this.query]
+        } else {
+          this.showToast('Blocked: ' + data.reason, false)
+        }
+      } catch { this.showToast('Connection error', false) }
+    },
+
+    async refreshTicker() {
+      try {
+        const r = await fetch('/api/q/{{ code }}/status-ticker').then(r => r.json())
+        if (this.ticker.track?.id !== r.track?.id) this.voted = false
+        this.ticker = r
+      } catch {}
+    },
+
+    async vote() {
+      if (this.voted || !this.ticker.track) return
+      try {
+        const r = await fetch('/api/q/{{ code }}/skip-vote', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ track_uri: this.ticker.track.id })
+        })
+        if (r.ok) {
+          const d = await r.json()
+          this.ticker.votes = d.count; this.ticker.required = d.required; this.voted = true
+        }
+      } catch {}
+    },
+
+    swipeStart(id, x) { this.swipe[id] = { startX: x, dx: 0, active: true } },
+    swipeMove(id, x) {
+      if (!this.swipe[id]?.active) return
+      this.swipe[id] = { ...this.swipe[id], dx: Math.max(0, x - this.swipe[id].startX) }
+    },
+    async swipeEnd(id, name) {
+      const s = this.swipe[id]
+      const triggered = s && s.dx > 80
+      this.swipe[id] = { dx: 0, startX: 0, active: false }
+      if (triggered) await this.request(id, name)
+    }
+  }"
+  x-init="refreshTicker(); setInterval(() => refreshTicker(), 5000)"
+>
+
+  <div class="max-w-lg mx-auto px-4 pt-6 pb-36 flex flex-col gap-4 min-h-screen">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between pt-2">
+      <div>
+        {% if guest_label %}
+          <p class="text-xs text-gray-600 mb-0.5">{{ guest_label }}</p>
+        {% endif %}
+        <h1 class="text-2xl font-black tracking-tight">Bouncer</h1>
+        {% if queue.name %}
+          <p class="text-gray-500 text-sm">{{ queue.name }}</p>
+        {% endif %}
+      </div>
+    </header>
+
+    <!-- Search bar -->
+    <div class="relative">
+      <input
+        type="search"
+        x-model="query"
+        @input.debounce.300ms="search"
+        placeholder="Search for a song…"
+        autocomplete="off"
+        class="w-full bg-surface border-2 border-border focus:border-accent rounded-2xl px-4 py-3 text-base text-white placeholder-gray-500 focus:outline-none transition pr-10"
+      />
+      <span x-show="loading" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm">…</span>
+    </div>
+
+    <!-- Results (swipe right to add) -->
+    <div x-show="results.length > 0" class="flex flex-col">
+      <template x-for="track in results" :key="track.id">
+        <div class="relative overflow-hidden">
+          <!-- Swipe indicator -->
+          <div class="absolute inset-0 flex items-center pl-3"
+               x-show="(swipe[track.id]?.dx || 0) > 20">
+            <span class="text-green-400 font-bold">+</span>
+          </div>
+          <!-- Row -->
+          <div
+            class="relative flex items-center gap-3 py-3 bg-[#0a0a0a] select-none"
+            :style="'transform: translateX(' + (swipe[track.id]?.dx || 0) + 'px); transition: ' + (swipe[track.id]?.active ? 'none' : 'transform 0.2s ease-out')"
+            @touchstart.passive="swipeStart(track.id, $event.touches[0].clientX)"
+            @touchmove.prevent="swipeMove(track.id, $event.touches[0].clientX)"
+            @touchend="swipeEnd(track.id, track.name)"
+            @mousedown="swipeStart(track.id, $event.clientX)"
+            @mousemove="if ($event.buttons) swipeMove(track.id, $event.clientX)"
+            @mouseup="swipeEnd(track.id, track.name)"
+            @mouseleave="if (swipe[track.id]) swipe[track.id] = {dx: 0, startX: 0, active: false}"
+          >
+            <img :src="track.cover || '/static/no-cover.png'"
+                 class="w-11 h-11 rounded-lg object-cover shrink-0 bg-[#1c1c1c]"
+                 onerror="this.src='/static/no-cover.png'" />
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold text-white truncate" x-text="track.name"></p>
+              <p class="text-xs text-gray-500 truncate" x-text="track.artists.join(', ')"></p>
+            </div>
+          </div>
+        </div>
+      </template>
+      <p class="text-[10px] text-gray-700 text-center pt-3">Swipe right to add</p>
+    </div>
+
+    <div x-show="!loading && query && results.length === 0"
+         class="text-center text-gray-600 text-sm py-10">
+      No results for "<span x-text="query"></span>"
+    </div>
+    <div x-show="!query" class="text-center text-gray-700 text-sm py-16">
+      Search for a track to add it to the queue.
+    </div>
+
+  </div>
+
+  <!-- Fixed bottom: banner + now playing -->
+  <div x-show="ticker.playing || ticker.message" x-cloak
+       class="fixed bottom-0 left-0 right-0 border-t border-border bg-[#0a0a0a]/95 backdrop-blur-sm">
+    <div x-show="ticker.message"
+         class="px-4 pt-2.5 pb-1 text-xs text-accent text-center font-medium truncate"
+         x-text="ticker.message"></div>
+    <div x-show="ticker.playing" class="max-w-lg mx-auto flex items-center gap-3 px-4 py-3">
+      <img :src="ticker.track?.cover || '/static/no-cover.png'"
+           class="w-10 h-10 rounded-lg object-cover shrink-0 bg-[#1c1c1c]" />
+      <div class="flex-1 min-w-0">
+        <p class="text-[10px] uppercase tracking-wider text-gray-600">Now playing</p>
+        <p class="text-sm font-semibold truncate" x-text="ticker.track?.name"></p>
+        <p class="text-xs text-gray-500 truncate" x-text="ticker.track?.artists?.join(', ')"></p>
+      </div>
+      <div x-show="ticker.skip_enabled" class="flex flex-col items-end gap-1 shrink-0">
+        <button @click="vote" :disabled="voted"
+                :class="voted ? 'border-border text-gray-600 cursor-default' : 'border-accent/40 text-accent hover:bg-accent/10'"
+                class="text-xs border rounded-lg px-3 py-1.5 transition"
+                x-text="voted ? 'Voted' : 'Skip?'"></button>
+        <span class="text-[10px] text-gray-600" x-text="ticker.votes + ' / ' + ticker.required"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div x-show="toast" x-transition x-cloak
+       :class="toastOk ? 'bg-[#0f2010]/95 border-green-800/50' : 'bg-[#200f0f]/95 border-red-800/50'"
+       class="fixed bottom-24 left-1/2 -translate-x-1/2 border rounded-2xl px-4 py-2.5 text-sm font-medium text-white shadow-xl backdrop-blur-sm max-w-xs z-50 flex items-center gap-2">
+    <span x-show="toastLoading"
+          class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0"></span>
+    <span x-text="toast"></span>
+  </div>
+
+</div>
+{% endblock %}

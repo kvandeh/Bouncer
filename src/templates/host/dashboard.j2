@@ -1,0 +1,314 @@
+{% extends "base.j2" %}
+{% block title %}Dashboard — Bouncer{% endblock %}
+
+{% block content %}
+<div
+  class="min-h-screen max-w-2xl mx-auto px-4 py-8 flex flex-col gap-6"
+  x-data="{
+    tokenOk: true,
+    async checkToken() {
+      try { const r = await fetch('/api/queue/token-health').then(r => r.json()); this.tokenOk = r.ok } catch {}
+    }
+  }"
+  x-init="setTimeout(() => { checkToken(); setInterval(() => checkToken(), 30000) }, 5000)"
+>
+
+  <!-- Spotify reconnect modal -->
+  <div x-show="!tokenOk" x-cloak
+       class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-4">
+    <div class="bg-surface border border-border rounded-2xl p-6 max-w-sm w-full flex flex-col gap-4">
+      <h2 class="font-semibold text-base">Spotify session expired</h2>
+      <p class="text-sm text-gray-400">Your Spotify connection has expired. Reconnect to keep the queue running — your session and settings will stay intact.</p>
+      <a href="/auth/login"
+         class="bg-accent hover:bg-accent-hover text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition text-center">
+        Reconnect Spotify
+      </a>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-black tracking-tight">Bouncer</h1>
+      {% if queue.name %}<p class="text-gray-400 text-sm">{{ queue.name }}</p>{% endif %}
+    </div>
+    <form action="/auth/logout" method="post">
+      <button class="text-xs text-gray-500 hover:text-white border border-border rounded-lg px-3 py-1.5 transition">End session</button>
+    </form>
+  </header>
+
+  <!-- QR + Guest link (only bordered card) -->
+  <div class="bg-surface border border-border rounded-2xl p-5 flex gap-5 items-center"
+       x-data="{ big: false }">
+    <img src="/api/queue/qr" alt="QR" class="w-24 h-24 rounded-xl bg-white p-1 shrink-0 cursor-zoom-in" @click="big = true" />
+    <div x-show="big" x-cloak @click="big = false"
+         class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 cursor-zoom-out">
+      <img src="/api/queue/qr" class="w-72 h-72 bg-white p-3 rounded-2xl shadow-2xl" @click.stop />
+    </div>
+    <div class="flex-1 min-w-0">
+      <p class="font-mono text-sm text-accent truncate" id="guest-url">{{ request.base_url }}q/{{ queue.url }}</p>
+      <p class="text-xs text-gray-500 mt-1">Guests can search and request songs.</p>
+      <button
+        onclick="navigator.clipboard.writeText(document.getElementById('guest-url').textContent.trim())"
+        class="mt-3 text-xs bg-[#1c1c1c] hover:bg-[#262626] border border-border text-gray-300 rounded-lg px-3 py-1.5 transition"
+      >Copy link</button>
+    </div>
+  </div>
+
+  <!-- Filter + Settings -->
+  <div
+    class="flex flex-col gap-3"
+    x-data="{
+      computing: false,
+      prompt: '{{ instruction.prompt if instruction else '' }}',
+      async compute() {
+        if (!this.prompt.trim()) return
+        this.computing = true
+        await fetch('/api/queue/instruction', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: this.prompt, threshold: 0.2 })
+        })
+        this.computing = false
+      }
+    }"
+  >
+    <!-- Filter textarea (overlay scoped to just this box) -->
+    <div class="relative border border-border rounded-xl px-3 pb-2.5 pt-4">
+      <span class="absolute left-2.5 -top-2 bg-[#0a0a0a] px-1 text-[10px] text-gray-500 leading-none">Filter</span>
+      <!-- Overlay blurs only the textarea area -->
+      <div x-show="computing" x-cloak
+           class="absolute inset-0 rounded-xl flex items-center justify-center z-10">
+        <div class="absolute inset-0 rounded-xl backdrop-blur-[3px] bg-[#0a0a0a]/30"></div>
+        <div class="relative w-4 h-4 border-2 border-accent border-t-transparent rounded-full animate-spin"></div>
+      </div>
+      <textarea
+        x-model="prompt"
+        rows="1"
+        placeholder="energetic and danceable, no rap or sad songs…"
+        @blur="compute"
+        @keydown.enter.prevent="compute"
+        style="field-sizing: content; min-height: 1.25rem"
+        class="w-full bg-transparent text-sm text-white placeholder-gray-600 focus:outline-none resize-none"
+      ></textarea>
+    </div>
+
+    <!-- Settings grid -->
+    <div
+      class="flex flex-col gap-3"
+      x-data='{
+        settings: {
+          force_login_override: {{ queue.force_login_override|tojson }},
+          cooldown_seconds: {{ queue.cooldown_seconds }},
+          repeat_window_minutes: {{ queue.repeat_window_minutes }},
+          skip_vote_threshold: {{ queue.skip_vote_threshold }},
+          broadcast_message: {{ queue.broadcast_message|tojson }}
+        },
+        saving: false,
+        saved: false,
+        async save() {
+          this.saving = true
+          await fetch("/api/queue/settings", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(this.settings)})
+          this.saving = false; this.saved = true; setTimeout(() => this.saved = false, 1500)
+        }
+      }'
+    >
+      <div class="grid grid-cols-2 gap-3">
+
+        <div class="relative border border-border rounded-xl px-3 py-2 flex items-center">
+          <span class="absolute left-2.5 -top-2 bg-[#0a0a0a] px-1 text-[10px] text-gray-500 leading-none">Guest login</span>
+          <select x-model="settings.force_login_override" @change="save"
+                  class="w-full bg-transparent text-sm text-white focus:outline-none appearance-none">
+            <option value="inherit">Admin default</option>
+            <option value="on">Must log in</option>
+            <option value="off">Anonymous OK</option>
+          </select>
+        </div>
+
+        <div class="relative border border-border rounded-xl px-3 py-2 flex items-center">
+          <span class="absolute left-2.5 -top-2 bg-[#0a0a0a] px-1 text-[10px] text-gray-500 leading-none">Guest cooldown</span>
+          <select x-model.number="settings.cooldown_seconds" @change="save"
+                  class="w-full bg-transparent text-sm text-white focus:outline-none appearance-none">
+            <option value="0">No limit</option>
+            <option value="30">30 seconds</option>
+            <option value="60">1 minute</option>
+            <option value="300">5 minutes</option>
+          </select>
+        </div>
+
+        <div class="relative border border-border rounded-xl px-3 py-2 flex items-center">
+          <span class="absolute left-2.5 -top-2 bg-[#0a0a0a] px-1 text-[10px] text-gray-500 leading-none">No-repeat window</span>
+          <select x-model.number="settings.repeat_window_minutes" @change="save"
+                  class="w-full bg-transparent text-sm text-white focus:outline-none appearance-none">
+            <option value="0">Off</option>
+            <option value="10">10 min</option>
+            <option value="30">30 min</option>
+            <option value="60">1 hour</option>
+          </select>
+        </div>
+
+        <div class="relative border border-border rounded-xl px-3 py-2 flex items-center">
+          <span class="absolute left-2.5 -top-2 bg-[#0a0a0a] px-1 text-[10px] text-gray-500 leading-none">Skip-vote threshold</span>
+          <select x-model.number="settings.skip_vote_threshold" @change="save"
+                  class="w-full bg-transparent text-sm text-white focus:outline-none appearance-none">
+            <option value="0">Disabled</option>
+            <option value="0.3">30% of guests</option>
+            <option value="0.5">50% of guests</option>
+            <option value="0.7">70% of guests</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="relative border border-border rounded-xl px-3 py-2 flex items-center">
+        <span class="absolute left-2.5 -top-2 bg-[#0a0a0a] px-1 text-[10px] text-gray-500 leading-none">Broadcast message</span>
+        <input
+          x-model="settings.broadcast_message"
+          @input.debounce.600ms="save"
+          placeholder="e.g. We move in 10 min"
+          class="w-full bg-transparent text-sm text-white placeholder-gray-600 focus:outline-none"
+        />
+      </div>
+
+      <p x-show="saving" class="text-[10px] text-gray-600 text-right">Saving…</p>
+      <p x-show="saved" x-transition class="text-[10px] text-green-500 text-right">Saved.</p>
+
+    </div>
+  </div>
+
+  <!-- Now playing + manual skip -->
+  <div
+    x-data="{
+      playing: false, track: null, votes: 0, required: 0, skipping: false,
+      async refresh() {
+        try {
+          const r = await fetch('/api/q/{{ queue.url }}/now-playing').then(r => r.json())
+          if (!r.playing) { this.playing = false; return }
+          this.playing = true; this.track = r.track
+          this.votes = r.votes; this.required = r.required
+        } catch { this.playing = false }
+      },
+      async skip() {
+        this.skipping = true
+        try { await fetch('/api/queue/skip', { method: 'POST' }) } catch {}
+        setTimeout(() => { this.refresh(); this.skipping = false }, 800)
+      }
+    }"
+    x-init="refresh(); setInterval(() => refresh(), 6000)"
+    x-show="playing"
+    x-cloak
+    class="flex items-center gap-4 py-1"
+  >
+    <img :src="track?.cover || '/static/no-cover.png'" class="w-12 h-12 rounded-lg object-cover shrink-0 bg-[#1c1c1c]" />
+    <div class="flex-1 min-w-0">
+      <p class="text-[10px] uppercase tracking-wider text-gray-600">Now playing</p>
+      <p class="text-sm font-semibold truncate" x-text="track?.name"></p>
+      <p class="text-xs text-gray-400 truncate" x-text="track?.artists?.join(', ')"></p>
+    </div>
+    <div class="flex flex-col items-end gap-1 shrink-0">
+      <button @click="skip" :disabled="skipping"
+              class="text-xs border border-border text-gray-400 hover:text-white hover:bg-[#1c1c1c] rounded-lg px-3 py-1.5 transition disabled:opacity-50"
+              x-text="skipping ? 'Skipping…' : 'Skip'"></button>
+      <span x-show="required > 0" class="text-[10px] text-gray-600"
+            x-text="votes + ' / ' + required + ' votes'"></span>
+    </div>
+  </div>
+
+  <!-- Recent requests -->
+  <div
+    class="flex flex-col gap-2"
+    x-data="{
+      feed: [],
+      requesters: [],
+      activeFilter: '',
+      get filtered() {
+        return this.activeFilter ? this.feed.filter(d => d.fingerprint === this.activeFilter) : this.feed
+      },
+      async refresh() {
+        try {
+          const data = await fetch('/api/queue/decisions-json').then(r => r.json())
+          this.feed = data.decisions
+          this.requesters = data.requesters
+        } catch {}
+      },
+      async ban(fp) {
+        await fetch('/api/queue/ban', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({identifier: fp}) })
+        await this.refresh()
+      },
+      async override(id) {
+        await fetch('/api/queue/decisions/' + id + '/override', { method: 'POST' })
+        await this.refresh()
+      }
+    }"
+    x-init="refresh(); setInterval(() => refresh(), 4000)"
+  >
+
+    <!-- Header with horizontal guest chips -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-1"
+         style="-webkit-overflow-scrolling: touch; scrollbar-width: none">
+      <span class="text-[10px] font-medium uppercase tracking-wider text-gray-600 shrink-0">Requests</span>
+      <button @click="activeFilter = ''"
+              :class="!activeFilter ? 'text-white bg-white/10' : 'text-gray-600 hover:text-gray-400'"
+              class="text-[10px] font-medium rounded-full px-2 py-0.5 shrink-0 transition whitespace-nowrap">All</button>
+      <template x-for="r in requesters" :key="r.fp">
+        <button @click="activeFilter = (activeFilter === r.fp ? '' : r.fp)"
+                :class="activeFilter === r.fp ? 'text-accent bg-accent/15' : 'text-gray-600 hover:text-gray-400'"
+                class="text-[10px] font-medium rounded-full px-2 py-0.5 shrink-0 transition whitespace-nowrap"
+                x-text="r.name"></button>
+      </template>
+    </div>
+
+    <template x-if="filtered.length === 0">
+      <p class="text-gray-700 text-sm text-center py-6">No requests yet</p>
+    </template>
+
+    <template x-for="d in filtered" :key="d.id">
+      <div
+        x-data="{ dx: 0, startX: 0, active: false }"
+        class="relative overflow-hidden"
+        @contextmenu.prevent="openMenu($event, [
+          { label: 'Reverse decision', action: () => override(d.id) },
+          { label: 'Ban guest', action: () => ban(d.fingerprint), danger: true }
+        ])"
+      >
+        <!-- Swipe indicator background -->
+        <div class="absolute inset-0 flex items-center"
+             :class="dx > 20 ? 'bg-green-900/20 justify-start pl-3' : 'bg-red-900/20 justify-end pr-3'"
+             x-show="Math.abs(dx) > 20">
+          <span x-show="dx > 20" class="text-green-400 text-[10px] font-medium">↩ reverse</span>
+          <span x-show="dx < -20" class="text-red-400 text-[10px] font-medium">ban ×</span>
+        </div>
+
+        <!-- Row -->
+        <div
+          class="relative flex items-center gap-2.5 py-2 bg-[#0a0a0a] select-none"
+          :style="'transform: translateX(' + Math.min(80, Math.max(-80, dx)) + 'px); transition: ' + (active ? 'none' : 'transform 0.2s ease-out')"
+          @touchstart.passive="startX = $event.touches[0].clientX; dx = 0; active = true; closeMenu()"
+          @touchmove.prevent="dx = $event.touches[0].clientX - startX"
+          @touchend="active = false; if (dx > 80) override(d.id); else if (dx < -80) ban(d.fingerprint); dx = 0"
+          @mousedown="startX = $event.clientX; active = true; closeMenu()"
+          @mousemove="if (active) dx = $event.clientX - startX"
+          @mouseup="active = false; if (dx > 80) override(d.id); else if (dx < -80) ban(d.fingerprint); dx = 0"
+          @mouseleave="active = false; dx = 0"
+        >
+          <div class="flex-1 min-w-0">
+            <p class="text-sm truncate" :class="d.allowed ? 'text-green-400' : 'text-red-500'" x-text="d.track_title"></p>
+            <p class="text-[11px] text-gray-600 truncate"
+               x-text="d.track_artists + ' · ' + d.guest_name + ' · ' + d.decided_at + (d.host_override ? ' · overridden' : '') + (d.banned ? ' · banned' : '')"></p>
+          </div>
+
+          <button
+            @click.stop="openMenu($el, [
+              { label: 'Reverse decision', action: () => override(d.id) },
+              { label: 'Ban guest', action: () => ban(d.fingerprint), danger: true }
+            ])"
+            class="text-gray-700 hover:text-gray-400 px-1.5 py-0.5 rounded transition text-base leading-none shrink-0"
+          >···</button>
+        </div>
+      </div>
+    </template>
+
+  </div>
+
+</div>
+{% endblock %}

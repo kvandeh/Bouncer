@@ -1,0 +1,35 @@
+{% for d in decisions %}
+<div class="decision-row flex items-center gap-3 py-2.5 border-b border-white/5"
+     id="decision-{{ d.id }}"
+     x-data="{ overridden: {{ 'true' if d.host_override else 'false' }} }">
+
+  <span class="text-base font-bold w-5 shrink-0 {{ 'text-green-400' if d.allowed else 'text-red-400' }}">
+    {{ '✓' if d.allowed else '✗' }}
+  </span>
+
+  <div class="flex-1 min-w-0">
+    <p class="text-sm font-medium text-white truncate">{{ d.track_title }}</p>
+    <p class="text-xs text-gray-400 truncate">{{ d.track_artists }}</p>
+    <p class="text-xs text-gray-500 truncate mt-0.5 italic">{{ d.reason }}</p>
+  </div>
+
+  <div class="flex flex-col items-end gap-1 shrink-0">
+    <span class="text-xs font-mono {{ 'text-green-400' if d.similarity >= 0.5 else 'text-red-400' }}">
+      {{ (d.similarity * 100) | int }}%
+    </span>
+    <button
+      x-show="!overridden"
+      @click="
+        fetch('/api/queue/decisions/{{ d.id }}/override', {method:'POST'})
+          .then(r => r.json()).then(() => overridden = true)
+      "
+      class="text-xs text-gray-600 hover:text-gray-300 transition"
+      title="AI was wrong">
+      override
+    </button>
+    <span x-show="overridden" class="text-xs text-yellow-500">overridden</span>
+  </div>
+</div>
+{% else %}
+<p class="text-gray-500 text-sm text-center py-4">No requests yet</p>
+{% endfor %}

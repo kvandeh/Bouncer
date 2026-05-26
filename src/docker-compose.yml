@@ -1,0 +1,23 @@
+services:
+  api:
+    image: "python:3.14-slim"
+    working_dir: /app
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./api:/app/api
+      - ./static:/app/static
+      - ./templates:/app/templates
+      - ./prompts:/app/prompts
+    environment:
+      - SPOTIFY_CLIENT_ID=${SPOTIFY_CLIENT_ID}
+      - SPOTIFY_REDIRECT_URI=${SPOTIFY_REDIRECT_URI}
+      - SPOTIFY_AUTH_URL=${SPOTIFY_AUTH_URL}
+      - SPOTIFY_TOKEN_URL=${SPOTIFY_TOKEN_URL}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ADMIN_EMAIL=${ADMIN_EMAIL}
+      - DATABASE_URL=${DATABASE_URL}
+      - SECRET_KEY=${SECRET_KEY}
+    command: >
+      sh -c "pip install --no-cache-dir -r api/requirements.txt &&
+             uvicorn api:app --host 0.0.0.0 --port 5000 --proxy-headers --forwarded-allow-ips='*'"

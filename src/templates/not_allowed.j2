@@ -1,0 +1,19 @@
+{% extends "base.j2" %}
+{% block title %}Access pending — Bouncer{% endblock %}
+{% block content %}
+<div class="min-h-screen flex items-center justify-center px-4">
+  <div class="bg-surface border border-border rounded-2xl p-8 max-w-md text-center">
+    <div class="text-5xl mb-4">🎟️</div>
+    <h1 class="text-2xl font-black mb-2">Bouncer is invite-only right now</h1>
+    <p class="text-gray-400 text-sm mb-6">
+      We're in private beta. Your Spotify account isn't on the allow-list yet —
+      reach out and we'll add you.
+    </p>
+    <form action="/auth/logout" method="post">
+      <button class="text-xs bg-[#1c1c1c] border border-border rounded-lg px-4 py-2 hover:bg-[#262626] transition">
+        Sign out
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

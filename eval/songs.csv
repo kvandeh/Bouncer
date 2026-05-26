@@ -1,0 +1,521 @@
+id,title,artist,genres,era,energy,mood
+s001,Juicy,The Notorious B.I.G.,hip hop|rap|east coast|90s hip hop,90s,high,party|hype
+s002,California Love,2Pac,hip hop|rap|west coast|g-funk,90s,high,party|hype
+s003,Nuthin' but a 'G' Thang,Dr. Dre,hip hop|rap|west coast|g-funk,90s,med,chill|hype
+s004,C.R.E.A.M.,Wu-Tang Clan,hip hop|rap|east coast|boom bap,90s,med,hype
+s005,N.Y. State of Mind,Nas,hip hop|rap|east coast|boom bap,90s,med,gritty
+s006,Hypnotize,The Notorious B.I.G.,hip hop|rap|east coast,90s,high,party
+s007,Gin and Juice,Snoop Dogg,hip hop|rap|west coast|g-funk,90s,med,chill|party
+s008,Dear Mama,2Pac,hip hop|rap|west coast,90s,low,sad|emotional
+s009,Mo Money Mo Problems,The Notorious B.I.G.,hip hop|rap,90s,high,party
+s010,Regulate,Warren G,hip hop|rap|west coast|g-funk,90s,med,chill
+s011,Lose Yourself,Eminem,hip hop|rap,2000s,high,workout|hype
+s012,In Da Club,50 Cent,hip hop|rap,2000s,high,party
+s013,Stan,Eminem,hip hop|rap,2000s,med,sad|emotional
+s014,99 Problems,Jay-Z,hip hop|rap,2000s,med,hype
+s015,Gold Digger,Kanye West,hip hop|rap,2000s,high,party
+s016,Hey Ya!,OutKast,hip hop|pop|funk,2000s,high,party
+s017,Ms. Jackson,OutKast,hip hop|rap,2000s,med,chill
+s018,Crazy in Love,Beyonce,r&b|pop,2000s,high,party|romantic
+s019,Drop It Like It's Hot,Snoop Dogg,hip hop|rap,2000s,med,party
+s020,Yeah!,Usher,r&b|hip hop|pop,2000s,high,party
+s021,HUMBLE.,Kendrick Lamar,hip hop|rap,2010s,high,hype
+s022,Sicko Mode,Travis Scott,hip hop|rap|trap,2010s,high,hype
+s023,God's Plan,Drake,hip hop|rap,2010s,med,chill
+s024,Mask Off,Future,hip hop|rap|trap,2010s,med,hype
+s025,Bad and Boujee,Migos,hip hop|rap|trap,2010s,med,party
+s026,Money Trees,Kendrick Lamar,hip hop|rap,2010s,med,chill
+s027,XO Tour Llif3,Lil Uzi Vert,hip hop|rap|trap|emo rap,2010s,med,sad
+s028,Mo Bamba,Sheck Wes,hip hop|rap|trap,2010s,high,party|hype
+s029,Old Town Road,Lil Nas X,hip hop|country|country rap,2010s,med,party
+s030,Lucid Dreams,Juice WRLD,hip hop|rap|emo rap,2010s,med,sad
+s031,Lush Life,Lil Tjay,hip hop|rap|drill|melodic rap,2020s,med,chill
+s032,Calling My Phone,Lil Tjay,hip hop|rap|melodic rap,2020s,low,sad
+s033,Industry Baby,Lil Nas X,hip hop|rap|pop,2020s,high,hype
+s034,WAP,Cardi B,hip hop|rap,2020s,high,party
+s035,Savage,Megan Thee Stallion,hip hop|rap,2020s,high,party
+s036,Money In The Grave,Drake,hip hop|rap,2010s,med,party
+s037,Sunflower,Post Malone,hip hop|pop rap,2010s,med,chill|feel good
+s038,Rockstar,Post Malone,hip hop|rap|pop,2010s,med,party
+s039,Goosebumps,Travis Scott,hip hop|rap|trap,2010s,med,hype
+s040,Knife Talk,Drake,hip hop|rap|drill,2020s,med,gritty
+s041,Praise The Lord,A$AP Rocky,hip hop|rap,2010s,med,party
+s042,DNA.,Kendrick Lamar,hip hop|rap,2010s,high,hype
+s043,Mo Money Mo Problems,Notorious B.I.G.,hip hop|rap,90s,high,party
+s044,Started From The Bottom,Drake,hip hop|rap,2010s,med,hype
+s045,Bodak Yellow,Cardi B,hip hop|rap,2010s,high,hype
+s046,Truffle Butter,Nicki Minaj,hip hop|rap,2010s,high,party
+s047,The Box,Roddy Ricch,hip hop|rap,2020s,med,hype
+s048,Welcome To The Black Parade,My Chemical Romance,rock|emo|alternative,2000s,high,emotional|hype
+s049,Mr. Brightside,The Killers,rock|indie rock|alternative,2000s,high,party|sing along
+s050,Sweet Child O' Mine,Guns N' Roses,rock|hard rock|80s rock,80s,high,party|sing along
+s051,Bohemian Rhapsody,Queen,rock|classic rock|70s rock,70s,high,sing along|epic
+s052,Stairway to Heaven,Led Zeppelin,rock|classic rock|70s rock,70s,med,epic
+s053,Smoke on the Water,Deep Purple,rock|classic rock|hard rock,70s,med,classic
+s054,Hotel California,Eagles,rock|classic rock,70s,med,chill
+s055,Smells Like Teen Spirit,Nirvana,rock|grunge|alternative|90s rock,90s,high,hype|aggressive
+s056,Black,Pearl Jam,rock|grunge|alternative,90s,med,emotional|sad
+s057,Under the Bridge,Red Hot Chili Peppers,rock|alternative,90s,med,chill|emotional
+s058,Killing in the Name,Rage Against the Machine,rock|metal|alternative|nu metal,90s,high,aggressive|hype
+s059,Wonderwall,Oasis,rock|britpop|alternative,90s,med,sing along|emotional
+s060,Don't Look Back in Anger,Oasis,rock|britpop,90s,med,sing along
+s061,Creep,Radiohead,rock|alternative,90s,med,sad|emotional
+s062,Karma Police,Radiohead,rock|alternative,90s,med,emotional
+s063,Everlong,Foo Fighters,rock|alternative,90s,high,hype
+s064,Learn to Fly,Foo Fighters,rock|alternative,2000s,high,hype
+s065,In the End,Linkin Park,rock|nu metal|alternative,2000s,high,emotional|hype
+s066,Numb,Linkin Park,rock|nu metal,2000s,high,emotional
+s067,Crawling,Linkin Park,rock|nu metal,2000s,high,aggressive|emotional
+s068,Boulevard of Broken Dreams,Green Day,rock|punk rock|alternative,2000s,med,emotional
+s069,American Idiot,Green Day,rock|punk rock,2000s,high,hype|aggressive
+s070,Basket Case,Green Day,rock|punk rock,90s,high,hype
+s071,All The Small Things,Blink-182,rock|pop punk|punk rock,90s,high,party
+s072,What's My Age Again?,Blink-182,rock|pop punk,90s,high,party
+s073,Sweater Weather,The Neighbourhood,indie|indie rock|alternative,2010s,med,chill|romantic
+s074,Do I Wanna Know?,Arctic Monkeys,indie rock|alternative,2010s,med,chill|romantic
+s075,R U Mine?,Arctic Monkeys,indie rock|alternative,2010s,high,party
+s076,505,Arctic Monkeys,indie rock|alternative,2000s,med,chill|emotional
+s077,I Bet You Look Good On The Dancefloor,Arctic Monkeys,indie rock|alternative,2000s,high,party
+s078,Reptilia,The Strokes,indie rock|garage rock,2000s,high,party
+s079,Last Nite,The Strokes,indie rock|garage rock,2000s,high,party
+s080,Take Me Out,Franz Ferdinand,indie rock|alternative,2000s,high,party
+s081,Wake Me Up When September Ends,Green Day,rock|punk rock,2000s,med,sad
+s082,Iron Man,Black Sabbath,rock|metal|heavy metal|classic rock,70s,high,aggressive
+s083,Paranoid,Black Sabbath,rock|metal|heavy metal,70s,high,aggressive
+s084,Enter Sandman,Metallica,metal|heavy metal|thrash metal,90s,high,aggressive
+s085,Master of Puppets,Metallica,metal|thrash metal,80s,high,aggressive
+s086,Nothing Else Matters,Metallica,metal|rock|ballad,90s,low,emotional|sad
+s087,Run to the Hills,Iron Maiden,metal|heavy metal,80s,high,aggressive|hype
+s088,The Number of the Beast,Iron Maiden,metal|heavy metal,80s,high,aggressive
+s089,Raining Blood,Slayer,metal|thrash metal|death metal,80s,high,aggressive
+s090,Chop Suey!,System of a Down,metal|nu metal|alternative metal,2000s,high,aggressive|hype
+s091,Toxicity,System of a Down,metal|nu metal,2000s,high,aggressive
+s092,Duality,Slipknot,metal|nu metal,2000s,high,aggressive
+s093,Psychosocial,Slipknot,metal|heavy metal,2000s,high,aggressive
+s094,Walk,Pantera,metal|heavy metal|groove metal,90s,high,aggressive
+s095,Highway to Hell,AC/DC,rock|hard rock|classic rock,70s,high,party|hype
+s096,Back in Black,AC/DC,rock|hard rock,80s,high,party|hype
+s097,Thunderstruck,AC/DC,rock|hard rock,90s,high,hype
+s098,T.N.T.,AC/DC,rock|hard rock,70s,high,hype
+s099,Don't Stop Believin',Journey,rock|classic rock|80s rock,80s,high,sing along
+s100,Livin' on a Prayer,Bon Jovi,rock|80s rock|hard rock,80s,high,sing along
+s101,Like a Prayer,Madonna,pop|80s pop,80s,med,party|sing along
+s102,Material Girl,Madonna,pop|80s pop,80s,med,party
+s103,Vogue,Madonna,pop|dance pop,90s,high,party
+s104,Like a Virgin,Madonna,pop|80s pop,80s,med,party
+s105,Billie Jean,Michael Jackson,pop|80s pop|funk,80s,high,party|dance
+s106,Beat It,Michael Jackson,pop|80s pop|rock,80s,high,party|dance
+s107,Thriller,Michael Jackson,pop|80s pop|funk,80s,high,party
+s108,Smooth Criminal,Michael Jackson,pop|80s pop,80s,high,party|dance
+s109,Don't Stop 'Til You Get Enough,Michael Jackson,pop|disco|funk,70s,high,party|dance
+s110,Purple Rain,Prince,rock|pop|80s pop,80s,med,emotional|epic
+s111,When Doves Cry,Prince,pop|funk|80s pop,80s,med,emotional
+s112,Kiss,Prince,pop|funk,80s,high,party
+s113,Take On Me,a-ha,pop|synthpop|80s pop,80s,high,sing along|party
+s114,Sweet Dreams,Eurythmics,pop|synthpop|80s pop,80s,med,classic
+s115,Tainted Love,Soft Cell,pop|synthpop|80s pop,80s,med,classic
+s116,Toxic,Britney Spears,pop|dance pop,2000s,high,party
+s117,...Baby One More Time,Britney Spears,pop|dance pop|teen pop,90s,med,party|sing along
+s118,Oops!... I Did It Again,Britney Spears,pop|dance pop|teen pop,2000s,med,party
+s119,Bye Bye Bye,NSYNC,pop|dance pop|teen pop,2000s,high,sing along
+s120,I Want It That Way,Backstreet Boys,pop|teen pop,90s,med,sing along|romantic
+s121,Genie in a Bottle,Christina Aguilera,pop|dance pop,90s,med,romantic
+s122,...Genie in a Bottle,Christina Aguilera,pop|dance pop,90s,med,romantic
+s123,Beautiful,Christina Aguilera,pop|ballad,2000s,low,emotional
+s124,Since U Been Gone,Kelly Clarkson,pop|pop rock,2000s,high,sing along|breakup
+s125,Hollaback Girl,Gwen Stefani,pop|dance pop,2000s,high,party|hype
+s126,Hips Don't Lie,Shakira,latin|latin pop|reggaeton,2000s,high,party|dance
+s127,Whenever Wherever,Shakira,latin pop,2000s,high,party
+s128,Despacito,Luis Fonsi,latin|reggaeton|latin pop,2010s,high,party|dance
+s129,Mi Gente,J Balvin,latin|reggaeton,2010s,high,party
+s130,Con Calma,Daddy Yankee,latin|reggaeton,2010s,high,party
+s131,Tusa,Karol G,latin|reggaeton,2010s,high,party
+s132,Dakiti,Bad Bunny,latin|reggaeton|latin trap,2020s,med,party
+s133,Me Porto Bonito,Bad Bunny,latin|reggaeton|latin trap,2020s,high,party
+s134,Titi Me Pregunto,Bad Bunny,latin|reggaeton,2020s,med,party
+s135,Hawai,Maluma,latin|reggaeton,2020s,med,party|romantic
+s136,Gasolina,Daddy Yankee,latin|reggaeton,2000s,high,party|hype
+s137,Bailando,Enrique Iglesias,latin|latin pop|reggaeton,2010s,high,party|dance
+s138,Vivir Mi Vida,Marc Anthony,latin|salsa|latin pop,2010s,high,party|dance
+s139,Bailamos,Enrique Iglesias,latin pop|dance pop,90s,high,party|romantic
+s140,Macarena,Los del Rio,latin|dance pop|novelty,90s,high,party|dance
+s141,Smooth,Santana,latin rock|rock|pop,90s,high,party|romantic
+s142,Maria Maria,Santana,latin rock|pop,90s,med,romantic
+s143,One More Time,Daft Punk,electronic|house|french house|dance,2000s,high,party|dance
+s144,Get Lucky,Daft Punk,electronic|disco|funk|dance,2010s,high,party|dance
+s145,Around the World,Daft Punk,electronic|house|dance,90s,high,party|dance
+s146,Harder Better Faster Stronger,Daft Punk,electronic|house|dance,2000s,high,workout|party
+s147,Levels,Avicii,electronic|edm|house|progressive house,2010s,high,party|hype
+s148,Wake Me Up,Avicii,electronic|edm|folktronica,2010s,high,party|sing along
+s149,Hey Brother,Avicii,electronic|edm|country,2010s,med,emotional
+s150,The Nights,Avicii,electronic|edm|pop,2010s,med,emotional
+s151,Summer,Calvin Harris,electronic|edm|dance pop,2010s,high,party|dance
+s152,Feel So Close,Calvin Harris,electronic|edm|dance pop,2010s,high,party
+s153,One Kiss,Calvin Harris,electronic|dance pop|house,2010s,high,party
+s154,This Is What You Came For,Calvin Harris,electronic|dance pop,2010s,high,party
+s155,Titanium,David Guetta,electronic|edm|dance pop,2010s,high,emotional|hype
+s156,Memories,David Guetta,electronic|edm|dance pop,2010s,high,party
+s157,Bangarang,Skrillex,electronic|dubstep|edm,2010s,high,hype|aggressive
+s158,Scary Monsters and Nice Sprites,Skrillex,electronic|dubstep,2010s,high,hype|aggressive
+s159,Strobe,Deadmau5,electronic|progressive house,2010s,med,party
+s160,Ghosts 'n' Stuff,Deadmau5,electronic|electro house,2000s,high,party|dance
+s161,Adagio for Strings,Tiesto,electronic|trance,2000s,high,emotional|hype
+s162,Animals,Martin Garrix,electronic|edm|big room house,2010s,high,party|hype
+s163,Don't You Worry Child,Swedish House Mafia,electronic|edm|progressive house,2010s,high,emotional|hype
+s164,Sandstorm,Darude,electronic|trance,2000s,high,party|hype
+s165,Born Slippy,Underworld,electronic|techno,90s,high,party
+s166,Sweet Dreams (House Mix),Eurythmics,electronic|synthpop,80s,med,party
+s167,Closer,The Chainsmokers,electronic|edm|dance pop,2010s,med,sing along|party
+s168,Don't Let Me Down,The Chainsmokers,electronic|edm|dance pop,2010s,med,party
+s169,Something Just Like This,The Chainsmokers,electronic|edm|pop,2010s,med,emotional
+s170,Lean On,Major Lazer,electronic|edm|moombahton,2010s,high,party|dance
+s171,Where Are U Now,Skrillex,electronic|edm|dance pop,2010s,med,party
+s172,Faded,Alan Walker,electronic|edm,2010s,med,emotional
+s173,Alone,Marshmello,electronic|edm|future bass,2010s,high,emotional
+s174,Happier,Marshmello,electronic|edm|pop,2010s,med,emotional
+s175,Stay,Zedd,electronic|edm|dance pop,2010s,med,emotional
+s176,Clarity,Zedd,electronic|edm|dance pop,2010s,med,party|emotional
+s177,Sicko Mode,Travis Scott,hip hop|trap,2010s,high,hype
+s178,Mo Bamba,Sheck Wes,hip hop|trap,2010s,high,party|hype
+s179,Phonky Town,PlayaPhonk,phonk|drift phonk|electronic,2020s,high,aggressive|workout
+s180,Sahara,Hensonn,phonk|drift phonk,2020s,high,workout|aggressive
+s181,Murder in My Mind,Kordhell,phonk|drift phonk,2020s,high,workout|aggressive
+s182,Neon Blade,MoonDeity,phonk|drift phonk,2020s,high,workout|aggressive
+s183,Lifestyle,Kordhell,phonk|drift phonk,2020s,high,workout
+s184,Crazy,Le Sserafim,phonk|k-pop,2020s,high,party
+s185,Hardbass Anthem,DJ Blyatman,hardbass|gabber|electronic,2010s,high,aggressive|workout
+s186,Cheeki Breeki,Hard Bass School,hardbass|electronic|novelty,2010s,high,novelty|workout
+s187,Russian Village Boys,Trupakei,hardbass|electronic,2010s,high,novelty
+s188,Boombox,DJ Blyatman,hardbass|electronic,2010s,high,workout
+s189,Adin Dva,Hard Bass School,hardbass|electronic,2010s,high,novelty
+s190,Respect,Aretha Franklin,r&b|soul|classic soul,60s,high,classic|hype
+s191,(Sittin' On) The Dock of the Bay,Otis Redding,r&b|soul,60s,low,chill|classic
+s192,Superstition,Stevie Wonder,r&b|soul|funk,70s,high,party|classic
+s193,Sir Duke,Stevie Wonder,r&b|soul|funk,70s,high,party
+s194,I Wish,Stevie Wonder,r&b|soul|funk,70s,high,party
+s195,Let's Get It On,Marvin Gaye,r&b|soul,70s,med,romantic
+s196,What's Going On,Marvin Gaye,r&b|soul,70s,low,emotional|classic
+s197,Sexual Healing,Marvin Gaye,r&b|soul,80s,med,romantic
+s198,No Scrubs,TLC,r&b|hip hop|90s r&b,90s,med,party
+s199,Waterfalls,TLC,r&b|90s r&b,90s,med,emotional|chill
+s200,Killing Me Softly,The Fugees,r&b|hip hop|neo soul,90s,low,chill|classic
+s201,Vision of Love,Mariah Carey,r&b|pop|ballad,90s,low,emotional|romantic
+s202,Hero,Mariah Carey,r&b|pop|ballad,90s,low,emotional
+s203,I Will Always Love You,Whitney Houston,r&b|pop|ballad,90s,low,emotional|romantic
+s204,Crazy,Beyonce,r&b|pop,2000s,high,party
+s205,Halo,Beyonce,r&b|pop|ballad,2000s,low,romantic|emotional
+s206,Single Ladies,Beyonce,r&b|pop,2000s,high,party|sing along
+s207,Drunk in Love,Beyonce,r&b,2010s,med,romantic
+s208,Formation,Beyonce,r&b|hip hop,2010s,high,hype
+s209,Blinding Lights,The Weeknd,r&b|synthwave|pop,2020s,high,party|hype
+s210,Starboy,The Weeknd,r&b|pop,2010s,med,chill
+s211,The Hills,The Weeknd,r&b,2010s,med,gritty
+s212,Can't Feel My Face,The Weeknd,r&b|pop,2010s,high,party
+s213,Save Your Tears,The Weeknd,r&b|synthwave|pop,2020s,med,emotional
+s214,Good Days,SZA,r&b|alt r&b,2020s,med,chill
+s215,Kill Bill,SZA,r&b|alt r&b,2020s,med,chill|breakup
+s216,Snooze,SZA,r&b|alt r&b,2020s,med,romantic|chill
+s217,Best Part,Daniel Caesar,r&b|alt r&b,2010s,low,romantic|chill
+s218,Location,Khalid,r&b|alt r&b,2010s,med,chill|romantic
+s219,Old Town Road,Lil Nas X,country|hip hop,2010s,med,party
+s220,Wagon Wheel,Old Crow Medicine Show,country|folk,2000s,med,sing along
+s221,Friends in Low Places,Garth Brooks,country|90s country,90s,med,sing along|party
+s222,Achy Breaky Heart,Billy Ray Cyrus,country|90s country,90s,med,party|line dance
+s223,Jolene,Dolly Parton,country|classic country,70s,med,emotional|classic
+s224,9 to 5,Dolly Parton,country|pop,80s,high,sing along
+s225,Ring of Fire,Johnny Cash,country|classic country,60s,med,classic
+s226,Hurt,Johnny Cash,country|americana,2000s,low,emotional|sad
+s227,Folsom Prison Blues,Johnny Cash,country|classic country,60s,med,classic
+s228,Cruise,Florida Georgia Line,country|country pop,2010s,high,party
+s229,Body Like a Back Road,Sam Hunt,country|country pop,2010s,med,romantic
+s230,Tennessee Whiskey,Chris Stapleton,country|country soul,2010s,med,romantic
+s231,Country Roads,John Denver,country|folk|classic country,70s,med,sing along|classic
+s232,Sweet Home Alabama,Lynyrd Skynyrd,rock|southern rock|classic rock,70s,med,sing along
+s233,Free Bird,Lynyrd Skynyrd,rock|southern rock|classic rock,70s,med,epic
+s234,Wonderful World,Louis Armstrong,jazz|classic jazz|vocal jazz,60s,low,classic|romantic
+s235,Take Five,Dave Brubeck,jazz|cool jazz|instrumental,60s,low,chill|classic
+s236,So What,Miles Davis,jazz|modal jazz|instrumental,60s,low,chill|study
+s237,My Favorite Things,John Coltrane,jazz|modal jazz|instrumental,60s,low,chill|classic
+s238,Fly Me to the Moon,Frank Sinatra,jazz|vocal jazz|classic,60s,low,romantic|classic
+s239,New York New York,Frank Sinatra,jazz|big band,70s,med,classic
+s240,Summertime,Ella Fitzgerald,jazz|vocal jazz,60s,low,chill|classic
+s241,The Thrill is Gone,B.B. King,blues|electric blues,70s,low,emotional|classic
+s242,Sweet Home Chicago,The Blues Brothers,blues|chicago blues,80s,med,classic
+s243,Pride and Joy,Stevie Ray Vaughan,blues|electric blues,80s,med,classic
+s244,Hoochie Coochie Man,Muddy Waters,blues|chicago blues,50s,med,classic
+s245,Blowin' in the Wind,Bob Dylan,folk|protest folk,60s,low,classic|emotional
+s246,Like a Rolling Stone,Bob Dylan,folk rock|rock,60s,med,classic
+s247,The Times They Are a-Changin',Bob Dylan,folk|protest folk,60s,low,classic
+s248,Big Yellow Taxi,Joni Mitchell,folk|folk rock,70s,med,classic
+s249,Both Sides Now,Joni Mitchell,folk|chamber folk,60s,low,emotional|classic
+s250,The Sound of Silence,Simon & Garfunkel,folk|folk rock,60s,low,emotional|classic
+s251,Bridge Over Troubled Water,Simon & Garfunkel,folk|soft rock,70s,low,emotional
+s252,Hallelujah,Jeff Buckley,folk|alt rock,90s,low,emotional|sad
+s253,Skinny Love,Bon Iver,indie folk|folk,2010s,low,emotional|sad
+s254,Holocene,Bon Iver,indie folk,2010s,low,emotional|chill
+s255,Little Lion Man,Mumford & Sons,folk|indie folk|folk rock,2010s,med,emotional|sing along
+s256,The Cave,Mumford & Sons,folk rock|indie folk,2010s,high,sing along
+s257,Ho Hey,The Lumineers,indie folk|folk pop,2010s,med,sing along|feel good
+s258,Riptide,Vance Joy,indie folk|folk pop,2010s,med,chill|sing along
+s259,Banana Pancakes,Jack Johnson,acoustic|folk|soft rock,2000s,low,chill|feel good
+s260,Better Together,Jack Johnson,acoustic|folk,2000s,low,romantic|chill
+s261,No Woman No Cry,Bob Marley,reggae|roots reggae,70s,low,chill|classic
+s262,Three Little Birds,Bob Marley,reggae,70s,med,chill|feel good
+s263,One Love,Bob Marley,reggae|roots reggae,70s,med,feel good|classic
+s264,Could You Be Loved,Bob Marley,reggae,80s,med,party|feel good
+s265,Buffalo Soldier,Bob Marley,reggae,80s,med,chill
+s266,Welcome to Jamrock,Damian Marley,reggae|hip hop|dancehall,2000s,high,party
+s267,I Shot the Sheriff,Bob Marley,reggae,70s,med,classic
+s268,Stir It Up,Bob Marley,reggae,70s,low,chill
+s269,God Save the Queen,Sex Pistols,punk|punk rock,70s,high,aggressive
+s270,Anarchy in the UK,Sex Pistols,punk|punk rock,70s,high,aggressive
+s271,London Calling,The Clash,punk|punk rock,70s,high,classic
+s272,Should I Stay or Should I Go,The Clash,punk|rock,80s,high,sing along
+s273,Blitzkrieg Bop,Ramones,punk|punk rock,70s,high,hype|party
+s274,I Wanna Be Sedated,Ramones,punk|punk rock,70s,high,party
+s275,Holiday in Cambodia,Dead Kennedys,punk|hardcore punk,80s,high,aggressive
+s276,Longview,Green Day,punk|punk rock,90s,high,party
+s277,Self Esteem,The Offspring,punk|punk rock,90s,high,hype
+s278,Come Out and Play,The Offspring,punk|punk rock,90s,high,hype
+s279,All Star,Smash Mouth,rock|pop rock|alt rock,90s,high,sing along|party
+s280,Walking on Sunshine,Katrina and the Waves,pop|new wave|80s pop,80s,high,feel good|party
+s281,Africa,Toto,rock|soft rock|80s rock,80s,med,sing along
+s282,Don't You (Forget About Me),Simple Minds,rock|new wave|80s rock,80s,med,sing along
+s283,Take My Breath Away,Berlin,pop|80s pop,80s,low,romantic
+s284,Eye of the Tiger,Survivor,rock|hard rock|80s rock,80s,high,workout|hype
+s285,We Will Rock You,Queen,rock|classic rock,70s,high,sing along|hype
+s286,We Are the Champions,Queen,rock|classic rock,70s,med,sing along|epic
+s287,Don't Stop Me Now,Queen,rock|classic rock|70s rock,70s,high,party|sing along
+s288,Somebody to Love,Queen,rock|classic rock,70s,high,sing along
+s289,Killer Queen,Queen,rock|classic rock,70s,med,sing along
+s290,Under Pressure,Queen,rock|classic rock,80s,med,classic
+s291,Imagine,John Lennon,rock|soft rock,70s,low,emotional|classic
+s292,Hey Jude,The Beatles,rock|classic rock|60s rock,60s,med,sing along|classic
+s293,Let It Be,The Beatles,rock|classic rock,70s,med,sing along|emotional
+s294,Here Comes the Sun,The Beatles,rock|classic rock,60s,med,feel good|classic
+s295,Come Together,The Beatles,rock|classic rock,60s,med,classic
+s296,Twist and Shout,The Beatles,rock|60s rock,60s,high,party|sing along
+s297,Yesterday,The Beatles,rock|classic rock|ballad,60s,low,emotional|classic
+s298,While My Guitar Gently Weeps,The Beatles,rock|classic rock,60s,med,emotional
+s299,Paint It Black,The Rolling Stones,rock|classic rock,60s,med,classic
+s300,Satisfaction,The Rolling Stones,rock|classic rock,60s,med,classic
+s301,Sympathy for the Devil,The Rolling Stones,rock|classic rock,60s,med,classic
+s302,Gimme Shelter,The Rolling Stones,rock|classic rock,60s,high,classic
+s303,Start Me Up,The Rolling Stones,rock|classic rock,80s,high,party
+s304,Wonderwall,Oasis,rock|britpop,90s,med,sing along
+s305,Sweet Caroline,Neil Diamond,pop|classic pop,60s,med,sing along
+s306,Piano Man,Billy Joel,rock|soft rock,70s,med,sing along|classic
+s307,Uptown Girl,Billy Joel,pop|rock,80s,high,sing along
+s308,We Didn't Start the Fire,Billy Joel,rock|pop rock,80s,high,sing along
+s309,New York State of Mind,Billy Joel,soft rock|ballad,70s,low,emotional
+s310,Born to Run,Bruce Springsteen,rock|heartland rock,70s,high,classic
+s311,Dancing in the Dark,Bruce Springsteen,rock|heartland rock,80s,high,sing along
+s312,Born in the U.S.A.,Bruce Springsteen,rock|heartland rock,80s,high,classic
+s313,Tiny Dancer,Elton John,rock|soft rock,70s,low,emotional|sing along
+s314,Rocket Man,Elton John,rock|soft rock,70s,med,classic|sing along
+s315,Your Song,Elton John,rock|ballad,70s,low,romantic
+s316,Crocodile Rock,Elton John,rock|pop rock,70s,high,sing along|party
+s317,I Will Survive,Gloria Gaynor,disco|soul,70s,high,sing along|party
+s318,Stayin' Alive,Bee Gees,disco|pop,70s,high,party|dance
+s319,How Deep Is Your Love,Bee Gees,disco|soft rock,70s,med,romantic
+s320,Night Fever,Bee Gees,disco,70s,high,party|dance
+s321,Le Freak,Chic,disco|funk,70s,high,party|dance
+s322,Good Times,Chic,disco|funk,70s,high,party|dance
+s323,September,Earth Wind & Fire,funk|disco|soul,70s,high,party|feel good
+s324,Boogie Wonderland,Earth Wind & Fire,disco|funk,70s,high,party|dance
+s325,Get Up Offa That Thing,James Brown,funk|soul,70s,high,party
+s326,I Got You (I Feel Good),James Brown,soul|funk,60s,high,feel good|classic
+s327,Get on Up,James Brown,funk|soul,70s,high,party
+s328,Sex Machine,James Brown,funk|soul,70s,high,party|dance
+s329,Super Freak,Rick James,funk|disco,80s,high,party|dance
+s330,Brick House,Commodores,funk|disco,70s,high,party|dance
+s331,Celebration,Kool & the Gang,funk|disco,80s,high,party|celebration
+s332,Get Down on It,Kool & the Gang,funk|disco,80s,high,party|dance
+s333,Y.M.C.A.,Village People,disco|novelty,70s,high,party|sing along
+s334,Disco Inferno,The Trammps,disco,70s,high,party|dance
+s335,All I Want for Christmas Is You,Mariah Carey,christmas|pop,90s,med,christmas|sing along
+s336,Last Christmas,Wham!,christmas|pop|80s pop,80s,med,christmas|sing along
+s337,Jingle Bell Rock,Bobby Helms,christmas|classic christmas,50s,med,christmas
+s338,Rockin' Around the Christmas Tree,Brenda Lee,christmas|classic christmas,50s,med,christmas
+s339,Feliz Navidad,Jose Feliciano,christmas|latin,70s,med,christmas|latin
+s340,Let It Snow,Dean Martin,christmas|classic christmas,50s,low,christmas
+s341,White Christmas,Bing Crosby,christmas|classic christmas,40s,low,christmas|classic
+s342,Mistletoe,Justin Bieber,christmas|pop,2010s,med,christmas|romantic
+s343,Santa Tell Me,Ariana Grande,christmas|pop,2010s,med,christmas|sing along
+s344,Underneath the Tree,Kelly Clarkson,christmas|pop,2010s,high,christmas|sing along
+s345,Dynamite,BTS,k-pop|pop,2020s,high,party|feel good
+s346,Butter,BTS,k-pop|dance pop,2020s,high,party
+s347,Boy With Luv,BTS,k-pop|dance pop,2010s,high,party
+s348,DDU-DU DDU-DU,BLACKPINK,k-pop,2010s,high,party|hype
+s349,How You Like That,BLACKPINK,k-pop,2020s,high,party|hype
+s350,Lovesick Girls,BLACKPINK,k-pop|pop,2020s,high,party
+s351,Pink Venom,BLACKPINK,k-pop,2020s,high,hype
+s352,Fancy,TWICE,k-pop,2010s,high,party
+s353,Likey,TWICE,k-pop,2010s,high,party
+s354,God's Menu,Stray Kids,k-pop|hip hop,2020s,high,hype
+s355,Bang Bang Bang,BIGBANG,k-pop|hip hop,2010s,high,hype|party
+s356,Fantastic Baby,BIGBANG,k-pop|electronic,2010s,high,party|hype
+s357,Gangnam Style,PSY,k-pop|dance pop|novelty,2010s,high,party|sing along
+s358,Cheer Up,TWICE,k-pop|pop,2010s,high,party
+s359,Hype Boy,NewJeans,k-pop|pop,2020s,med,chill|party
+s360,OMG,NewJeans,k-pop|pop,2020s,med,party
+s361,Cupid,FIFTY FIFTY,k-pop|pop,2020s,med,chill
+s362,After Like,IVE,k-pop|disco,2020s,high,party
+s363,Pop/Stars,K/DA,k-pop|electronic,2010s,high,hype
+s364,Anti-Hero,Taylor Swift,pop|indie pop,2020s,med,emotional|sing along
+s365,Shake It Off,Taylor Swift,pop,2010s,high,party|sing along
+s366,Blank Space,Taylor Swift,pop,2010s,med,sing along
+s367,Bad Blood,Taylor Swift,pop|electropop,2010s,high,hype|sing along
+s368,Cardigan,Taylor Swift,indie folk|alternative,2020s,low,emotional|chill
+s369,Love Story,Taylor Swift,country pop|pop,2000s,med,romantic|sing along
+s370,You Belong With Me,Taylor Swift,country pop,2000s,med,romantic|sing along
+s371,Style,Taylor Swift,pop|synthpop,2010s,med,romantic
+s372,Wildest Dreams,Taylor Swift,pop|synthpop,2010s,med,romantic|emotional
+s373,Cruel Summer,Taylor Swift,pop|synthpop,2010s,high,party|sing along
+s374,All Too Well,Taylor Swift,pop|country pop,2010s,low,emotional|sad
+s375,Drivers License,Olivia Rodrigo,pop|pop rock,2020s,low,emotional|sad|breakup
+s376,Good 4 U,Olivia Rodrigo,pop|pop punk,2020s,high,breakup|sing along
+s377,Vampire,Olivia Rodrigo,pop|pop rock,2020s,med,emotional|breakup
+s378,Don't Start Now,Dua Lipa,pop|dance pop|disco,2020s,high,party|breakup
+s379,Levitating,Dua Lipa,pop|disco|dance pop,2020s,high,party|dance
+s380,New Rules,Dua Lipa,pop|dance pop,2010s,high,party|breakup
+s381,Physical,Dua Lipa,pop|disco,2020s,high,party|workout
+s382,Watermelon Sugar,Harry Styles,pop|pop rock,2020s,high,party|feel good
+s383,As It Was,Harry Styles,pop|synthpop|indie pop,2020s,med,emotional|sing along
+s384,Sign of the Times,Harry Styles,pop rock|rock,2010s,low,emotional
+s385,Adore You,Harry Styles,pop|funk pop,2020s,med,romantic|feel good
+s386,Treat People with Kindness,Harry Styles,pop|gospel pop,2020s,med,feel good|sing along
+s387,Bad Guy,Billie Eilish,pop|electropop|alternative,2010s,med,party|edgy
+s388,Ocean Eyes,Billie Eilish,pop|alt pop,2010s,low,emotional|chill
+s389,Happier Than Ever,Billie Eilish,alt pop|pop,2020s,low,emotional|breakup
+s390,Lovely,Billie Eilish,pop|alt pop,2010s,low,emotional|sad
+s391,Therefore I Am,Billie Eilish,pop|alt pop,2020s,med,edgy
+s392,when the party's over,Billie Eilish,alt pop|pop,2010s,low,emotional|sad
+s393,everything i wanted,Billie Eilish,alt pop,2020s,low,emotional
+s394,Stressed Out,twenty one pilots,alt pop|alt rock,2010s,med,emotional|sing along
+s395,Heathens,twenty one pilots,alt pop|alt rock,2010s,med,edgy
+s396,Ride,twenty one pilots,alt pop|reggae rock,2010s,med,chill|sing along
+s397,Chlorine,twenty one pilots,alt pop|alt rock,2010s,med,emotional
+s398,Counting Stars,OneRepublic,pop rock|alt rock,2010s,med,sing along|feel good
+s399,Apologize,OneRepublic,pop rock|ballad,2000s,med,emotional
+s400,Pumped Up Kicks,Foster the People,indie pop|indie rock,2010s,med,party
+s401,Take Me to Church,Hozier,indie rock|alternative,2010s,med,emotional
+s402,Someone You Loved,Lewis Capaldi,pop|ballad,2010s,low,emotional|sad|breakup
+s403,Stay With Me,Sam Smith,pop|soul|ballad,2010s,low,emotional|sad
+s404,Hello,Adele,pop|soul|ballad,2010s,low,emotional|sad|breakup
+s405,Rolling in the Deep,Adele,pop|soul,2010s,med,emotional|breakup
+s406,Someone Like You,Adele,pop|ballad,2010s,low,emotional|sad|breakup
+s407,Set Fire to the Rain,Adele,pop|soul|ballad,2010s,med,emotional|breakup
+s408,Easy On Me,Adele,pop|soul|ballad,2020s,low,emotional
+s409,Skyfall,Adele,pop|soul,2010s,low,emotional
+s410,Chasing Pavements,Adele,pop|soul,2000s,low,emotional
+s411,Rumour Has It,Adele,pop|soul,2010s,med,party
+s412,Stitches,Shawn Mendes,pop|acoustic pop,2010s,med,sing along
+s413,Treat You Better,Shawn Mendes,pop,2010s,med,romantic
+s414,There's Nothing Holdin' Me Back,Shawn Mendes,pop|pop rock,2010s,high,sing along|feel good
+s415,Senorita,Shawn Mendes,pop|latin pop,2010s,med,romantic|party
+s416,Perfect,Ed Sheeran,pop|acoustic pop|ballad,2010s,low,romantic|wedding
+s417,Thinking Out Loud,Ed Sheeran,pop|acoustic pop,2010s,low,romantic|wedding
+s418,Shape of You,Ed Sheeran,pop|dance pop,2010s,high,party
+s419,Bad Habits,Ed Sheeran,pop|dance pop,2020s,high,party
+s420,Shivers,Ed Sheeran,pop|dance pop,2020s,high,party
+s421,Photograph,Ed Sheeran,pop|acoustic pop,2010s,low,romantic
+s422,Castle on the Hill,Ed Sheeran,pop|pop rock,2010s,med,feel good|sing along
+s423,Galway Girl,Ed Sheeran,pop|celtic pop,2010s,high,party|sing along
+s424,Bad Habit,Steve Lacy,r&b|alt r&b|indie,2020s,med,chill
+s425,Sunflower,Rex Orange County,indie pop,2010s,low,chill|feel good
+s426,Heat Waves,Glass Animals,indie pop|alt pop,2020s,med,chill|emotional
+s427,Pumped Up Kicks,Foster the People,indie pop,2010s,med,party
+s428,Electric Feel,MGMT,indie pop|psychedelic,2000s,med,party|chill
+s429,Kids,MGMT,indie pop|electronic,2000s,high,party
+s430,Time to Pretend,MGMT,indie rock|psychedelic,2000s,high,party
+s431,The Less I Know the Better,Tame Impala,indie rock|psychedelic|funk,2010s,med,chill|party
+s432,Borderline,Tame Impala,indie rock|synthpop,2010s,med,chill
+s433,Let It Happen,Tame Impala,indie rock|psychedelic,2010s,med,chill
+s434,Feels Like We Only Go Backwards,Tame Impala,indie rock|psychedelic,2010s,med,chill
+s435,New Person Same Old Mistakes,Tame Impala,indie rock|psychedelic,2010s,med,chill
+s436,Vampire Weekend,A-Punk,indie rock|afropop,2000s,high,party
+s437,Cape Cod Kwassa Kwassa,Vampire Weekend,indie rock,2000s,med,chill
+s438,Two Weeks,Grizzly Bear,indie rock|baroque pop,2000s,low,chill|emotional
+s439,Skinny Love,Birdy,indie folk|cover,2010s,low,emotional|cover
+s440,I Will Wait,Mumford & Sons,folk rock|indie folk,2010s,high,sing along
+s441,The Mother We Share,CHVRCHES,synthpop|indie pop,2010s,med,emotional
+s442,Mountain at My Gates,Foals,indie rock|alt rock,2010s,med,hype
+s443,Two Receivers,Foals,indie rock,2010s,med,chill
+s444,My Type,Saint Motel,indie pop,2010s,high,party|feel good
+s445,Hooked on a Feeling,Blue Swede,pop|rock,70s,med,classic|feel good
+s446,Mr. Blue Sky,Electric Light Orchestra,rock|classic rock|orchestral pop,70s,high,feel good|classic
+s447,September,Earth Wind & Fire,funk|disco,70s,high,party
+s448,Don't Stop Me Now,Queen,rock|classic rock,70s,high,party|sing along
+s449,Walking on Sunshine,Katrina and the Waves,pop|80s pop,80s,high,feel good|party
+s450,Lovely Day,Bill Withers,r&b|soul,70s,med,feel good|chill
+s451,Three Little Birds,Bob Marley,reggae,70s,med,feel good
+s452,Here Comes the Sun,The Beatles,rock|classic rock,60s,med,feel good
+s453,Lo-Fi Chill Beats,Idealism,lo-fi|lo-fi hip hop|chillhop,2010s,low,study|chill
+s454,Snowman,WYS,lo-fi|chillhop,2010s,low,study|chill
+s455,Affection,Idealism,lo-fi|chillhop,2010s,low,study|chill
+s456,Coffee,beabadoobee,indie pop|lo-fi,2010s,low,study|chill
+s457,nightmoves,Powfu,lo-fi|lo-fi hip hop,2020s,low,study|chill
+s458,Death Bed (Coffee for Your Head),Powfu,lo-fi|alt hip hop,2020s,low,sad|chill
+s459,From the Start,Laufey,jazz pop|bedroom pop,2020s,low,chill|romantic
+s460,Falling Behind,Laufey,jazz pop|bedroom pop,2020s,low,chill|sad
+s461,Pop Smoke - Dior,Pop Smoke,drill|brooklyn drill|hip hop,2020s,high,hype|aggressive
+s462,Welcome to the Party,Pop Smoke,drill|brooklyn drill,2020s,high,party|hype
+s463,For The Night,Pop Smoke,drill|hip hop,2020s,high,party
+s464,Mood Swings,Pop Smoke,drill|hip hop,2020s,high,party
+s465,What You Know Bout Love,Pop Smoke,hip hop|rap,2020s,med,romantic
+s466,Doja,Central Cee,drill|uk drill|hip hop,2020s,med,hype
+s467,Sprinter,Central Cee,drill|uk drill|hip hop,2020s,high,hype
+s468,Obsessed With You,Central Cee,drill|uk drill,2020s,med,party
+s469,Both,Central Cee,drill|uk drill,2020s,med,hype
+s470,Ain't It Different,Headie One,drill|uk drill,2020s,high,hype|aggressive
+s471,Body,Tion Wayne,drill|uk drill,2020s,high,party|hype
+s472,Plugged In,Fivio Foreign,drill|brooklyn drill,2020s,high,hype|aggressive
+s473,Hot,Young Thug,hip hop|rap|trap,2010s,med,party
+s474,The London,Young Thug,hip hop|rap|trap,2010s,med,party
+s475,Havana,Camila Cabello,pop|latin pop,2010s,med,party
+s476,Despacito Remix,Justin Bieber,latin pop|reggaeton,2010s,high,party
+s477,Sorry,Justin Bieber,pop|dance pop|tropical house,2010s,high,party|breakup
+s478,Love Yourself,Justin Bieber,pop|acoustic pop,2010s,low,emotional|breakup
+s479,What Do You Mean,Justin Bieber,pop|tropical house,2010s,med,party
+s480,Peaches,Justin Bieber,pop|r&b,2020s,med,chill|romantic
+s481,Stay,Justin Bieber,pop|dance pop,2020s,high,party
+s482,Beauty and a Beat,Justin Bieber,pop|dance pop|teen pop,2010s,high,party
+s483,Baby,Justin Bieber,teen pop|pop,2010s,med,party
+s484,One Dance,Drake,hip hop|dancehall|pop rap,2010s,med,party
+s485,Hotline Bling,Drake,hip hop|r&b|pop rap,2010s,med,party|chill
+s486,In My Feelings,Drake,hip hop|rap,2010s,med,party
+s487,Nice For What,Drake,hip hop|bounce,2010s,med,party
+s488,Toosie Slide,Drake,hip hop|rap,2020s,med,party|dance
+s489,Way 2 Sexy,Drake,hip hop|rap,2020s,med,party
+s490,Marvin's Room,Drake,hip hop|r&b|alt r&b,2010s,low,sad|breakup
+s491,Take Care,Drake,hip hop|r&b,2010s,med,romantic|chill
+s492,Headlines,Drake,hip hop|rap,2010s,med,hype
+s493,Childs Play,Drake,hip hop|rap,2010s,med,chill
+s494,Best I Ever Had,Drake,hip hop|rap,2000s,med,romantic
+s495,Forever,Drake,hip hop|rap,2000s,med,hype
+s496,Successful,Drake,hip hop|rap,2000s,med,chill
+s497,Find Your Love,Drake,hip hop|r&b|pop rap,2010s,med,romantic
+s498,Fancy,Drake,hip hop|rap,2010s,med,party
+s499,Energy,Drake,hip hop|rap,2010s,high,hype
+s500,Jumpman,Drake,hip hop|rap,2010s,high,hype
+s501,Ric Flair Drip,Offset,hip hop|rap|trap,2010s,high,party
+s502,Bartier Cardi,Cardi B,hip hop|rap|trap,2010s,high,party
+s503,Be Honest,Jorja Smith,r&b|alt r&b,2010s,low,chill|romantic
+s504,Pretty Boy,The Neighbourhood,indie rock|alternative,2010s,low,chill|romantic
+s505,Daddy Issues,The Neighbourhood,indie rock|alternative,2010s,low,chill|emotional
+s506,Bury a Friend,Billie Eilish,alt pop|electropop,2010s,med,edgy
+s507,Without Me,Halsey,pop|electropop,2010s,med,breakup
+s508,Closer,The Chainsmokers,electronic|edm|dance pop,2010s,med,sing along
+s509,Roses,SAINt JHN,hip hop|alt r&b,2010s,med,chill
+s510,Bandit,Juice WRLD,hip hop|emo rap,2010s,high,party
+s511,Astronaut in the Ocean,Masked Wolf,hip hop|trap,2020s,med,hype
+s512,Industry Baby,Lil Nas X,hip hop|pop rap,2020s,high,hype
+s513,Montero,Lil Nas X,hip hop|pop,2020s,high,party
+s514,Ric Flair Drip,Offset,hip hop|trap,2010s,high,party
+s515,Tap In,Saweetie,hip hop|rap,2020s,med,party
+s516,Best Friend,Saweetie,hip hop|rap,2020s,med,party
+s517,Body,Megan Thee Stallion,hip hop|rap,2020s,high,party|hype
+s518,Hot Girl Summer,Megan Thee Stallion,hip hop|rap,2010s,high,party
+s519,Boss,The Carters,hip hop|rap,2010s,med,hype
+s520,APESHIT,The Carters,hip hop|rap,2010s,high,hype

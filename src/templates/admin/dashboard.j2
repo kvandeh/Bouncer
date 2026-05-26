@@ -1,0 +1,271 @@
+{% extends "base.j2" %}
+{% block title %}Admin — Bouncer{% endblock %}
+
+{% block content %}
+<div class="min-h-screen max-w-6xl mx-auto px-4 py-8 flex flex-col gap-6">
+
+  <!-- Header -->
+  <header class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-black tracking-tight">Admin Console</h1>
+      <p class="text-gray-400 text-sm">Signed in as {{ admin.email }}</p>
+    </div>
+    <div class="flex gap-2">
+      <a href="/dashboard" class="text-xs border border-border rounded-lg px-3 py-1.5 hover:bg-[#1c1c1c] transition">Host view</a>
+      <form action="/auth/logout" method="post">
+        <button class="text-xs border border-border rounded-lg px-3 py-1.5 hover:bg-[#1c1c1c] transition">Logout</button>
+      </form>
+    </div>
+  </header>
+
+  <!-- Stat strip -->
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+    {% set tiles = [
+      ("Decisions (recent 500)", stats.total, "text-white"),
+      ("Approval rate", stats.approval_rate ~ "%", "text-green-400"),
+      ("Override rate", stats.override_rate ~ "%", "text-yellow-400"),
+      ("Avg vibe score", stats.avg_score, "text-accent"),
+      ("AI spend (lifetime)", "$" ~ cost.total, "text-pink-400"),
+    ] %}
+    {% for label, value, color in tiles %}
+    <div class="bg-surface border border-border rounded-xl p-4">
+      <p class="text-xs text-gray-500">{{ label }}</p>
+      <p class="text-2xl font-bold mt-1 {{ color }}">{{ value }}</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Settings + AI cost -->
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="bg-surface border border-border rounded-xl p-5 flex flex-col gap-3">
+      <h2 class="font-semibold text-sm">Global settings</h2>
+      <form action="/admin/settings/force-login" method="post" class="flex items-center justify-between">
+        <div>
+          <p class="text-sm">Force Spotify login for guests</p>
+          <p class="text-xs text-gray-500">When on, guests must auth before requesting tracks.</p>
+        </div>
+        <input type="hidden" name="enabled" value="{{ 'false' if force_login else 'true' }}" />
+        <button class="text-xs px-3 py-1.5 rounded-lg border {{ 'bg-accent border-accent text-white' if force_login else 'border-border text-gray-300 hover:bg-[#1c1c1c]' }} transition">
+          {{ 'ON' if force_login else 'OFF' }}
+        </button>
+      </form>
+    </div>
+    <div class="bg-surface border border-border rounded-xl p-5">
+      <h2 class="font-semibold text-sm mb-3">AI cost breakdown</h2>
+      <table class="w-full text-xs">
+        <thead class="text-gray-500">
+          <tr><th class="text-left py-1">Kind</th><th class="text-right">Calls</th><th class="text-right">Tokens</th><th class="text-right">USD</th></tr>
+        </thead>
+        <tbody>
+          {% for kind, v in cost.by_kind.items() %}
+          <tr class="border-t border-border/40">
+            <td class="py-1.5">{{ kind }}</td>
+            <td class="text-right">{{ v.calls }}</td>
+            <td class="text-right">{{ v.tokens }}</td>
+            <td class="text-right text-pink-400">${{ "%.4f"|format(v.cost_usd) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- User management -->
+  <div class="bg-surface border border-border rounded-xl p-5" x-data="{ showAdd: false }">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-semibold text-sm">Users ({{ users|length }})</h2>
+      <button @click="showAdd = !showAdd"
+              class="text-xs bg-accent hover:bg-accent-hover font-semibold px-3 py-1.5 rounded-lg transition"
+              x-text="showAdd ? 'Cancel' : '+ Add user'"></button>
+    </div>
+
+    <!-- Add user form (toggle) -->
+    <div x-show="showAdd" x-cloak class="mb-4 p-4 bg-[#1a1a1a] border border-border/60 rounded-xl">
+      <p class="text-xs text-gray-400 mb-3">Pre-authorize an email. The user row will be created on their first Spotify login.</p>
+      <form action="/admin/users" method="post" class="flex flex-wrap gap-3 items-end">
+        <div class="flex flex-col gap-1">
+          <label class="text-xs text-gray-500">Email</label>
+          <input name="email" type="email" placeholder="user@example.com" required
+                 class="bg-[#111] border border-border rounded-lg px-3 py-2 text-sm w-64 focus:outline-none focus:border-accent" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-xs text-gray-500">Access (days)</label>
+          <input name="days" type="number" value="30" min="1" max="365"
+                 class="bg-[#111] border border-border rounded-lg px-3 py-2 text-sm w-20 focus:outline-none focus:border-accent" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-xs text-gray-500">Role</label>
+          <label class="flex items-center gap-2 px-3 py-2 border border-border rounded-lg text-sm cursor-pointer">
+            <input type="checkbox" name="is_admin" value="true" class="accent-accent" />
+            Admin
+          </label>
+        </div>
+        <button class="bg-accent hover:bg-accent-hover text-sm font-semibold px-4 py-2 rounded-lg transition">
+          Add user
+        </button>
+      </form>
+    </div>
+
+    <table class="w-full text-xs">
+      <thead class="text-gray-500">
+        <tr>
+          <th class="text-left py-1">User</th>
+          <th class="text-left">Queues</th>
+          <th class="text-left">Requests</th>
+          <th class="text-left">Access until</th>
+          <th class="text-left">Status</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        {% set us = user_stats.get(u.id, {}) %}
+        <tr class="border-t border-border/40 hover:bg-[#1a1a1a]">
+          <td class="py-2.5">
+            <a href="/admin/users/{{ u.id }}" class="hover:text-accent transition font-medium">
+              {{ u.display_name or u.email }}
+            </a>
+            {% if u.is_admin %}<span class="text-pink-400 ml-1">★</span>{% endif %}
+            <p class="text-gray-600 text-xs">{{ u.email }}</p>
+          </td>
+          <td class="text-gray-400">{{ us.get('queue_count', 0) }}</td>
+          <td class="text-gray-400">
+            {{ us.get('request_count', 0) }}
+            {% if us.get('request_count', 0) > 0 %}
+            <span class="text-gray-600">
+              ({{ us.get('accepted', 0) }}✓)
+            </span>
+            {% endif %}
+          </td>
+          <td class="text-gray-400">{{ u.can_use_until.strftime('%Y-%m-%d') if u.can_use_until else '—' }}</td>
+          <td>
+            {% if u.is_banned %}<span class="text-red-400">banned</span>
+            {% elif u.is_allowed %}<span class="text-green-400">active</span>
+            {% else %}<span class="text-gray-500">expired</span>{% endif %}
+          </td>
+          <td class="text-right">
+            <form action="/admin/users/{{ u.id }}/extend" method="post" class="inline">
+              <input type="hidden" name="days" value="30" />
+              <button class="text-xs text-gray-400 hover:text-white px-2 py-1 rounded hover:bg-[#2a2a2a] transition">+30d</button>
+            </form>
+            {% if u.is_banned %}
+            <form action="/admin/users/{{ u.id }}/unban" method="post" class="inline">
+              <button class="text-xs text-green-400 hover:text-green-300 px-2 py-1 rounded hover:bg-[#2a2a2a] transition">unban</button>
+            </form>
+            {% else %}
+            <form action="/admin/users/{{ u.id }}/ban" method="post" class="inline">
+              <button class="text-xs text-red-400 hover:text-red-300 px-2 py-1 rounded hover:bg-[#2a2a2a] transition">ban</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Active queues -->
+  <div class="bg-surface border border-border rounded-xl p-5">
+    <h2 class="font-semibold text-sm mb-3">Sessions (recent 20)</h2>
+    <table class="w-full text-xs">
+      <thead class="text-gray-500">
+        <tr>
+          <th class="text-left py-1">Code</th>
+          <th class="text-left">Name</th>
+          <th class="text-left">Host</th>
+          <th class="text-left">Started</th>
+          <th class="text-left">Expires</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for q in queues %}
+        {% set host = users | selectattr('id', 'equalto', q.user_id) | first %}
+        <tr class="border-t border-border/40">
+          <td class="py-2 font-mono text-accent">{{ q.url }}</td>
+          <td>{{ q.name or '—' }}</td>
+          <td class="text-gray-400">{{ host.email if host else '—' }}</td>
+          <td class="text-gray-500">{{ q.created_at.strftime('%m-%d %H:%M') }}</td>
+          <td class="text-gray-500">
+            {{ q.expires_after.strftime('%m-%d %H:%M') }}
+            {% if q.is_expired %}<span class="text-red-400 ml-1">expired</span>{% endif %}
+          </td>
+          <td class="text-right">
+            {% if not q.is_expired %}
+            <form action="/admin/queues/{{ q.id }}/end" method="post" class="inline">
+              <button class="text-xs text-red-400 hover:text-red-300 px-2 py-1 rounded hover:bg-[#2a2a2a] transition">end</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Vote-to-skip events -->
+  {% if skip_events %}
+  <div class="bg-surface border border-border rounded-xl p-5">
+    <h2 class="font-semibold text-sm mb-3">Vote-to-skip events (recent 20)</h2>
+    <table class="w-full text-xs">
+      <thead class="text-gray-500">
+        <tr>
+          <th class="text-left py-1">Queue</th>
+          <th class="text-left">Track URI</th>
+          <th class="text-left">Triggered at</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sv in skip_events %}
+        <tr class="border-t border-border/40">
+          <td class="py-2 font-mono">{{ sv.queue_id[:12] }}</td>
+          <td class="text-gray-400 font-mono truncate max-w-[200px]">{{ sv.track_uri }}</td>
+          <td class="text-gray-500">{{ sv.triggered_at.strftime('%m-%d %H:%M:%S') if sv.triggered_at else '?' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <!-- Recent decisions -->
+  <div class="bg-surface border border-border rounded-xl p-5">
+    <h2 class="font-semibold text-sm mb-3">Recent decisions (all sessions)</h2>
+    <table class="w-full text-xs">
+      <thead class="text-gray-500 border-b border-border/40">
+        <tr>
+          <th class="text-left py-1">Track</th>
+          <th class="text-left">Artist</th>
+          <th class="text-right">Score</th>
+          <th class="text-right">Result</th>
+          <th class="text-left px-4">Reason</th>
+          <th class="text-right">Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in decisions %}
+        <tr class="border-t border-border/30 hover:bg-[#1a1a1a]">
+          <td class="py-2 max-w-[180px] truncate">{{ d.track_title }}</td>
+          <td class="text-gray-400 max-w-[140px] truncate">{{ d.track_artists }}</td>
+          <td class="text-right font-mono">{{ (d.similarity * 100)|int }}%</td>
+          <td class="text-right">
+            {% if d.host_override %}
+              <span class="text-yellow-400">override</span>
+            {% elif d.allowed %}
+              <span class="text-green-400">✓</span>
+            {% else %}
+              <span class="text-red-400">✗</span>
+            {% endif %}
+          </td>
+          <td class="px-4 text-gray-500 italic max-w-[240px] truncate">{{ d.reason }}</td>
+          <td class="text-right text-gray-600">{{ d.decided_at.strftime('%m-%d %H:%M') }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="py-4 text-gray-500 text-center">No decisions yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}

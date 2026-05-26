@@ -1,0 +1,53 @@
+name: Quality
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  complexity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install radon
+      - name: Cyclomatic complexity
+        run: |
+          echo "::group::Per-function (A=simplest, F=worst)"
+          radon cc src/api -a -s -nc
+          echo "::endgroup::"
+      - name: Maintainability index
+        run: radon mi src/api -s -nc
+      - name: Raw metrics
+        run: radon raw src/api -s
+
+  mutation:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install -r src/api/requirements.txt pytest pytest-asyncio httpx cosmic-ray
+      - name: Mutation test (filter module)
+        env:
+          OPENAI_API_KEY: test
+          SECRET_KEY: test
+        run: |
+          cosmic-ray init cosmic-ray.toml session.sqlite
+          cosmic-ray exec cosmic-ray.toml session.sqlite
+          cr-report session.sqlite --show-output > mutation-report.txt || true
+          cat mutation-report.txt | tail -50
+      - name: Upload mutation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report
+          path: mutation-report.txt
