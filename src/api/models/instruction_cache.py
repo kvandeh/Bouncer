@@ -26,26 +26,37 @@ class InstructionCache(SQLModel, table=True):
     SIMILARITY_THRESHOLD: ClassVar[float] = 0.95
 
     @classmethod
-    async def lookup(cls, prompt: str, prompt_embedding: list[float], db) -> "InstructionCache | None":
+    async def lookup(
+        cls, prompt: str, prompt_embedding: list[float], db
+    ) -> "InstructionCache | None":
         if hit := await cls._exact_match(prompt, db):
             return await cls._record_hit(hit, db)
         return await cls._semantic_match(prompt_embedding, db)
 
     @classmethod
     async def _exact_match(cls, prompt: str, db) -> "InstructionCache | None":
-        result = await db.execute(select(cls).where(cls.prompt_lower == prompt.strip().lower()))
+        result = await db.execute(
+            select(cls).where(cls.prompt_lower == prompt.strip().lower())
+        )
         return result.scalars().first()
 
     @classmethod
-    async def _semantic_match(cls, prompt_embedding: list[float], db) -> "InstructionCache | None":
+    async def _semantic_match(
+        cls, prompt_embedding: list[float], db
+    ) -> "InstructionCache | None":
         from api.modules.embeddings import cosine_similarity, deserialize
+
         all_rows = (await db.execute(select(cls))).scalars().all()
         best, best_score = None, 0.0
         for row in all_rows:
             score = cosine_similarity(prompt_embedding, deserialize(row.embedding))
             if score > best_score:
                 best, best_score = row, score
-        return await cls._record_hit(best, db) if best and best_score >= cls.SIMILARITY_THRESHOLD else None
+        return (
+            await cls._record_hit(best, db)
+            if best and best_score >= cls.SIMILARITY_THRESHOLD
+            else None
+        )
 
     @classmethod
     async def _record_hit(cls, row: "InstructionCache", db) -> "InstructionCache":
@@ -55,11 +66,28 @@ class InstructionCache(SQLModel, table=True):
         return row
 
     @classmethod
-    async def store(cls, *, prompt: str, expanded: str, negative: str, filters_json: str,
-                    embedding: str, neg_embedding: str, exemplars: str, db) -> "InstructionCache":
-        row = cls(prompt=prompt, prompt_lower=prompt.strip().lower(),
-                  expanded=expanded, negative=negative, filters_json=filters_json,
-                  embedding=embedding, neg_embedding=neg_embedding, exemplars=exemplars)
+    async def store(
+        cls,
+        *,
+        prompt: str,
+        expanded: str,
+        negative: str,
+        filters_json: str,
+        embedding: str,
+        neg_embedding: str,
+        exemplars: str,
+        db,
+    ) -> "InstructionCache":
+        row = cls(
+            prompt=prompt,
+            prompt_lower=prompt.strip().lower(),
+            expanded=expanded,
+            negative=negative,
+            filters_json=filters_json,
+            embedding=embedding,
+            neg_embedding=neg_embedding,
+            exemplars=exemplars,
+        )
         db.add(row)
         await db.commit()
         return row

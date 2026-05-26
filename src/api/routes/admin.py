@@ -27,10 +27,26 @@ async def require_admin(request: Request, db: AsyncSession = Depends(get_db)) ->
 
 
 @router.get("", response_class=HTMLResponse)
-async def dashboard(request: Request, admin: User = Depends(require_admin), db: AsyncSession = Depends(get_db)):
+async def dashboard(
+    request: Request,
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
     users = await User.all(db)
-    queues = (await db.execute(select(Queue).order_by(Queue.created_at.desc()).limit(20))).scalars().all()
-    decisions = (await db.execute(select(Decision).order_by(Decision.decided_at.desc()).limit(500))).scalars().all()
+    queues = (
+        (await db.execute(select(Queue).order_by(Queue.created_at.desc()).limit(20)))
+        .scalars()
+        .all()
+    )
+    decisions = (
+        (
+            await db.execute(
+                select(Decision).order_by(Decision.decided_at.desc()).limit(500)
+            )
+        )
+        .scalars()
+        .all()
+    )
     skip_events = await SkipVote.recent_triggered(db, limit=20)
     cost = await estimated_cost_usd(db)
     force_login = await Setting.get_bool("force_guest_login", db, False)
@@ -46,12 +62,22 @@ async def dashboard(request: Request, admin: User = Depends(require_admin), db: 
             "accepted": sum(1 for d in ud if d.allowed),
         }
 
-    return templates.TemplateResponse("admin/dashboard.j2", {
-        "request": request, "admin": admin, "users": users, "queues": queues,
-        "decisions": decisions[:30], "stats": stats, "cost": cost,
-        "force_login": force_login, "now": utcnow(),
-        "skip_events": skip_events, "user_stats": user_stats,
-    })
+    return templates.TemplateResponse(
+        "admin/dashboard.j2",
+        {
+            "request": request,
+            "admin": admin,
+            "users": users,
+            "queues": queues,
+            "decisions": decisions[:30],
+            "stats": stats,
+            "cost": cost,
+            "force_login": force_login,
+            "now": utcnow(),
+            "skip_events": skip_events,
+            "user_stats": user_stats,
+        },
+    )
 
 
 def _compute_stats(decisions: list[Decision]) -> dict:
@@ -64,15 +90,25 @@ def _compute_stats(decisions: list[Decision]) -> dict:
         "rejected": total - accepted,
         "approval_rate": round(100 * accepted / total) if total else 0,
         "override_rate": round(100 * overrides / total) if total else 0,
-        "avg_score": round(sum(d.similarity for d in decisions) / total, 2) if total else 0,
+        "avg_score": (
+            round(sum(d.similarity for d in decisions) / total, 2) if total else 0
+        ),
     }
 
 
 @router.get("/api/genre-breakdown")
-async def genre_breakdown(admin: User = Depends(require_admin), db: AsyncSession = Depends(get_db)):
-    decisions = (await db.execute(
-        select(Decision).order_by(Decision.decided_at.desc()).limit(200)
-    )).scalars().all()
+async def genre_breakdown(
+    admin: User = Depends(require_admin), db: AsyncSession = Depends(get_db)
+):
+    decisions = (
+        (
+            await db.execute(
+                select(Decision).order_by(Decision.decided_at.desc()).limit(200)
+            )
+        )
+        .scalars()
+        .all()
+    )
     counter: Counter = Counter()
     for d in decisions:
         track = await db.get(Track, d.track_id)
@@ -85,11 +121,15 @@ async def genre_breakdown(admin: User = Depends(require_admin), db: AsyncSession
 
 
 @router.get("/api/approval-timeline")
-async def approval_timeline(admin: User = Depends(require_admin), db: AsyncSession = Depends(get_db)):
+async def approval_timeline(
+    admin: User = Depends(require_admin), db: AsyncSession = Depends(get_db)
+):
     cutoff = utcnow() - timedelta(hours=24)
-    decisions = (await db.execute(
-        select(Decision).where(Decision.decided_at >= cutoff)
-    )).scalars().all()
+    decisions = (
+        (await db.execute(select(Decision).where(Decision.decided_at >= cutoff)))
+        .scalars()
+        .all()
+    )
     buckets = {h: [0, 0] for h in range(24)}
     for d in decisions:
         hours_ago = int((utcnow() - d.decided_at).total_seconds() // 3600)
@@ -103,8 +143,13 @@ async def approval_timeline(admin: User = Depends(require_admin), db: AsyncSessi
 
 
 @router.post("/users")
-async def add_user(email: str = Form(...), days: int = Form(30), is_admin: str = Form("false"),
-                   admin: User = Depends(require_admin), db: AsyncSession = Depends(get_db)):
+async def add_user(
+    email: str = Form(...),
+    days: int = Form(30),
+    is_admin: str = Form("false"),
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
     is_admin_b = is_admin.lower() in ("true", "on", "1")
     existing = await User.by_email(email, db)
     if existing:
@@ -112,14 +157,24 @@ async def add_user(email: str = Form(...), days: int = Form(30), is_admin: str =
         existing.is_admin = is_admin_b or existing.is_admin
         existing.is_banned = False
     else:
-        db.add(User(spotify_id=f"pending:{email.lower()}", email=email.lower(),
-                    is_admin=is_admin_b, can_use_until=utcnow() + timedelta(days=days)))
+        db.add(
+            User(
+                spotify_id=f"pending:{email.lower()}",
+                email=email.lower(),
+                is_admin=is_admin_b,
+                can_use_until=utcnow() + timedelta(days=days),
+            )
+        )
     await db.commit()
     return RedirectResponse("/admin", status_code=303)
 
 
 @router.post("/users/{user_id}/ban")
-async def ban_user(user_id: str, admin: User = Depends(require_admin), db: AsyncSession = Depends(get_db)):
+async def ban_user(
+    user_id: str,
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
     user = await db.get(User, user_id)
     if not user:
         raise HTTPException(404)
@@ -129,7 +184,11 @@ async def ban_user(user_id: str, admin: User = Depends(require_admin), db: Async
 
 
 @router.post("/users/{user_id}/unban")
-async def unban_user(user_id: str, admin: User = Depends(require_admin), db: AsyncSession = Depends(get_db)):
+async def unban_user(
+    user_id: str,
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
     user = await db.get(User, user_id)
     if not user:
         raise HTTPException(404)
@@ -139,8 +198,12 @@ async def unban_user(user_id: str, admin: User = Depends(require_admin), db: Asy
 
 
 @router.post("/users/{user_id}/extend")
-async def extend_user(user_id: str, days: int = Form(30),
-                      admin: User = Depends(require_admin), db: AsyncSession = Depends(get_db)):
+async def extend_user(
+    user_id: str,
+    days: int = Form(30),
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
     user = await db.get(User, user_id)
     if not user:
         raise HTTPException(404)
@@ -151,14 +214,23 @@ async def extend_user(user_id: str, days: int = Form(30),
 
 
 @router.post("/settings/force-login")
-async def set_force_login(enabled: str = Form("false"),
-                          admin: User = Depends(require_admin), db: AsyncSession = Depends(get_db)):
-    await Setting.set("force_guest_login", "1" if enabled.lower() == "true" else "0", db)
+async def set_force_login(
+    enabled: str = Form("false"),
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    await Setting.set(
+        "force_guest_login", "1" if enabled.lower() == "true" else "0", db
+    )
     return RedirectResponse("/admin", status_code=303)
 
 
 @router.post("/queues/{queue_id}/end")
-async def end_queue(queue_id: str, admin: User = Depends(require_admin), db: AsyncSession = Depends(get_db)):
+async def end_queue(
+    queue_id: str,
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
     queue = await db.get(Queue, queue_id)
     if not queue:
         raise HTTPException(404)
@@ -168,15 +240,24 @@ async def end_queue(queue_id: str, admin: User = Depends(require_admin), db: Asy
 
 
 @router.post("/queues/{queue_id}/ban-guest")
-async def ban_guest(queue_id: str, identifier: str = Form(...), reason: str = Form(""),
-                    admin: User = Depends(require_admin), db: AsyncSession = Depends(get_db)):
+async def ban_guest(
+    queue_id: str,
+    identifier: str = Form(...),
+    reason: str = Form(""),
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
     await GuestBan.ban(queue_id, identifier, reason, db)
     return RedirectResponse("/admin", status_code=303)
 
 
 @router.get("/users/{user_id}", response_class=HTMLResponse)
-async def user_detail(user_id: str, request: Request,
-                      admin: User = Depends(require_admin), db: AsyncSession = Depends(get_db)):
+async def user_detail(
+    user_id: str,
+    request: Request,
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
     user = await db.get(User, user_id)
     if not user:
         raise HTTPException(404)
@@ -188,34 +269,47 @@ async def user_detail(user_id: str, request: Request,
     sessions = []
     for q in queues:
         d_result = await db.execute(
-            select(Decision).where(Decision.queue_id == q.id).order_by(Decision.decided_at.asc())
+            select(Decision)
+            .where(Decision.queue_id == q.id)
+            .order_by(Decision.decided_at.asc())
         )
         q_decisions = d_result.scalars().all()
         skip_result = await db.execute(
-            select(SkipVote).where(SkipVote.queue_id == q.id, SkipVote.skip_triggered.is_(True))
+            select(SkipVote)
+            .where(SkipVote.queue_id == q.id, SkipVote.skip_triggered.is_(True))
             .order_by(SkipVote.triggered_at.desc())
         )
         q_skips = skip_result.scalars().all()
         total = len(q_decisions)
         accepted = sum(1 for d in q_decisions if d.allowed)
-        sessions.append({
-            "queue": q,
-            "decisions": q_decisions,
-            "skips": q_skips,
-            "total": total,
-            "accepted": accepted,
-            "rejected": total - accepted,
-            "approval_rate": round(100 * accepted / total) if total else 0,
-        })
+        sessions.append(
+            {
+                "queue": q,
+                "decisions": q_decisions,
+                "skips": q_skips,
+                "total": total,
+                "accepted": accepted,
+                "rejected": total - accepted,
+                "approval_rate": round(100 * accepted / total) if total else 0,
+            }
+        )
 
     guest_decisions_result = await db.execute(
-        select(Decision).where(Decision.requester_user_id == user_id)
-        .order_by(Decision.decided_at.desc()).limit(100)
+        select(Decision)
+        .where(Decision.requester_user_id == user_id)
+        .order_by(Decision.decided_at.desc())
+        .limit(100)
     )
     guest_decisions = guest_decisions_result.scalars().all()
 
-    return templates.TemplateResponse("admin/user_detail.j2", {
-        "request": request, "admin": admin, "user": user,
-        "sessions": sessions, "guest_decisions": guest_decisions,
-        "now": utcnow(),
-    })
+    return templates.TemplateResponse(
+        "admin/user_detail.j2",
+        {
+            "request": request,
+            "admin": admin,
+            "user": user,
+            "sessions": sessions,
+            "guest_decisions": guest_decisions,
+            "now": utcnow(),
+        },
+    )

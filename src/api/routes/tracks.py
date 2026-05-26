@@ -14,10 +14,14 @@ router = APIRouter(prefix="/api/q", tags=["tracks"])
 
 
 def _guest_identifier(request: Request) -> str:
-    return request.session.get("spotify_id") or request.session.get("guest_fingerprint", "")
+    return request.session.get("spotify_id") or request.session.get(
+        "guest_fingerprint", ""
+    )
 
 
-async def _ensure_guest_allowed(request: Request, queue: Queue, db: AsyncSession) -> None:
+async def _ensure_guest_allowed(
+    request: Request, queue: Queue, db: AsyncSession
+) -> None:
     if queue.force_login_override == "on":
         force = True
     elif queue.force_login_override == "off":
@@ -39,14 +43,20 @@ async def _check_cooldown(request: Request, queue: Queue, db: AsyncSession) -> N
         return
     cutoff = utcnow() - timedelta(seconds=queue.cooldown_seconds)
     result = await db.execute(
-        select(Decision).where(Decision.queue_id == queue.id,
-                               Decision.requester_fingerprint == identifier,
-                               Decision.decided_at >= cutoff)
-        .order_by(Decision.decided_at.desc()).limit(1)
+        select(Decision)
+        .where(
+            Decision.queue_id == queue.id,
+            Decision.requester_fingerprint == identifier,
+            Decision.decided_at >= cutoff,
+        )
+        .order_by(Decision.decided_at.desc())
+        .limit(1)
     )
     last = result.scalars().first()
     if last:
-        wait = queue.cooldown_seconds - int((utcnow() - last.decided_at).total_seconds())
+        wait = queue.cooldown_seconds - int(
+            (utcnow() - last.decided_at).total_seconds()
+        )
         raise HTTPException(429, f"Slow down — try again in {wait}s.")
 
 
@@ -55,18 +65,26 @@ async def _check_recent_repeat(queue: Queue, track_id: str, db: AsyncSession) ->
         return
     cutoff = utcnow() - timedelta(minutes=queue.repeat_window_minutes)
     result = await db.execute(
-        select(Decision).where(Decision.queue_id == queue.id,
-                               Decision.track_id == track_id,
-                               Decision.allowed.is_(True),
-                               Decision.decided_at >= cutoff).limit(1)
+        select(Decision)
+        .where(
+            Decision.queue_id == queue.id,
+            Decision.track_id == track_id,
+            Decision.allowed.is_(True),
+            Decision.decided_at >= cutoff,
+        )
+        .limit(1)
     )
     if result.scalars().first():
-        raise HTTPException(409, "That song was just added — try again in a few minutes.")
+        raise HTTPException(
+            409, "That song was just added — try again in a few minutes."
+        )
 
 
 @router.get("/{code}/search")
 @limiter.limit("30/minute")
-async def search(code: str, query: str, request: Request, db: AsyncSession = Depends(get_db)):
+async def search(
+    code: str, query: str, request: Request, db: AsyncSession = Depends(get_db)
+):
     queue = await Queue.by_url(code, db)
     await _ensure_guest_allowed(request, queue, db)
     results = await queue.spotify.search(query)
@@ -90,13 +108,20 @@ async def now_playing(code: str, request: Request, db: AsyncSession = Depends(ge
         return {"playing": False}
     required = queue.votes_required(await queue.active_guest_count(db))
     votes = await SkipVote.count(queue.id, track["id"], db)
-    return {"playing": True, "track": track, "votes": votes,
-            "required": required, "skip_enabled": required > 0}
+    return {
+        "playing": True,
+        "track": track,
+        "votes": votes,
+        "required": required,
+        "skip_enabled": required > 0,
+    }
 
 
 @router.get("/{code}/status-ticker")
 @limiter.limit("120/minute")
-async def status_ticker(code: str, request: Request, db: AsyncSession = Depends(get_db)):
+async def status_ticker(
+    code: str, request: Request, db: AsyncSession = Depends(get_db)
+):
     """Combined banner + now-playing poll — one request every 5s replaces two separate polls."""
     queue = await Queue.by_url(code, db)
     track = await queue.spotify.currently_playing()
@@ -118,7 +143,9 @@ async def status_ticker(code: str, request: Request, db: AsyncSession = Depends(
 
 @router.post("/{code}/skip-vote")
 @limiter.limit("10/minute")
-async def cast_skip_vote(code: str, body: dict, request: Request, db: AsyncSession = Depends(get_db)):
+async def cast_skip_vote(
+    code: str, body: dict, request: Request, db: AsyncSession = Depends(get_db)
+):
     queue = await Queue.by_url(code, db)
     if queue.skip_vote_threshold <= 0:
         raise HTTPException(404, "Voting disabled for this queue.")
@@ -143,7 +170,12 @@ async def cast_skip_vote(code: str, body: dict, request: Request, db: AsyncSessi
 
 @router.post("/{code}/request")
 @limiter.limit("10/minute")
-async def request_track(code: str, body: RequestTrackBody, request: Request, db: AsyncSession = Depends(get_db)):
+async def request_track(
+    code: str,
+    body: RequestTrackBody,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+):
     queue = await Queue.by_url(code, db)
     await _ensure_guest_allowed(request, queue, db)
     await _check_cooldown(request, queue, db)
@@ -152,19 +184,34 @@ async def request_track(code: str, body: RequestTrackBody, request: Request, db:
     instruction = await queue.latest_instruction(db)
 
     from api.models.instruction import DecisionResult
+
     if instruction:
         result = await instruction.decide(track, db)
     else:
-        result = DecisionResult(allowed=True, reason="No filter set",
-                                 final=1.0, embed=1.0, tag=1.0, audio=1.0)
+        result = DecisionResult(
+            allowed=True,
+            reason="No filter set",
+            final=1.0,
+            embed=1.0,
+            tag=1.0,
+            audio=1.0,
+        )
 
-    db.add(Decision.log(
-        queue, track, result.allowed, result.reason, result.final,
-        instruction_id=instruction.id if instruction else None,
-        requester_user_id=request.session.get("user_id"),
-        requester_fingerprint=_guest_identifier(request),
-        embed_score=result.embed, tag_score=result.tag, audio_score=result.audio,
-    ))
+    db.add(
+        Decision.log(
+            queue,
+            track,
+            result.allowed,
+            result.reason,
+            result.final,
+            instruction_id=instruction.id if instruction else None,
+            requester_user_id=request.session.get("user_id"),
+            requester_fingerprint=_guest_identifier(request),
+            embed_score=result.embed,
+            tag_score=result.tag,
+            audio_score=result.audio,
+        )
+    )
     if result.allowed:
         await queue.spotify.add_to_queue(body.track_id)
     await db.commit()

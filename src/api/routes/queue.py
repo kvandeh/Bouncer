@@ -20,6 +20,7 @@ class QueueSettingsBody(BaseModel):
     skip_vote_threshold: float | None = None
     broadcast_message: str | None = None
 
+
 router = APIRouter(prefix="/api/queue", tags=["queue"])
 
 
@@ -29,22 +30,42 @@ async def require_queue(request: Request, db: AsyncSession = Depends(get_db)) ->
 
 @router.post("/instruction")
 @limiter.limit("10/minute")
-async def set_instruction(request: Request, body: SetInstructionRequest, queue: Queue = Depends(require_queue), db: AsyncSession = Depends(get_db)):
+async def set_instruction(
+    request: Request,
+    body: SetInstructionRequest,
+    queue: Queue = Depends(require_queue),
+    db: AsyncSession = Depends(get_db),
+):
     instruction = await Instruction.create(queue.id, body.prompt, body.threshold, db)
     return {"ok": True, "expanded": instruction.expanded_query}
 
 
 @router.get("/decisions", response_class=HTMLResponse)
 @limiter.limit("120/minute")
-async def get_decisions(request: Request, queue: Queue = Depends(require_queue), db: AsyncSession = Depends(get_db)):
+async def get_decisions(
+    request: Request,
+    queue: Queue = Depends(require_queue),
+    db: AsyncSession = Depends(get_db),
+):
     decisions = await queue.recent_decisions(db)
-    return templates.TemplateResponse("host/partials/decisions.j2", {"request": request, "decisions": decisions})
+    return templates.TemplateResponse(
+        "host/partials/decisions.j2", {"request": request, "decisions": decisions}
+    )
 
 
 @router.post("/decisions/{decision_id}/override")
 @limiter.limit("30/minute")
-async def override_decision(decision_id: str, request: Request, queue: Queue = Depends(require_queue), db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Decision).where(Decision.id == decision_id, Decision.queue_id == queue.id))
+async def override_decision(
+    decision_id: str,
+    request: Request,
+    queue: Queue = Depends(require_queue),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(
+        select(Decision).where(
+            Decision.id == decision_id, Decision.queue_id == queue.id
+        )
+    )
     decision = result.scalars().first()
     if not decision:
         raise HTTPException(404, "Decision not found.")
@@ -58,9 +79,19 @@ async def override_decision(decision_id: str, request: Request, queue: Queue = D
 
 @router.post("/settings")
 @limiter.limit("60/minute")
-async def update_settings(request: Request, body: QueueSettingsBody, queue: Queue = Depends(require_queue), db: AsyncSession = Depends(get_db)):
-    for field in ("force_login_override", "cooldown_seconds", "repeat_window_minutes",
-                  "skip_vote_threshold", "broadcast_message"):
+async def update_settings(
+    request: Request,
+    body: QueueSettingsBody,
+    queue: Queue = Depends(require_queue),
+    db: AsyncSession = Depends(get_db),
+):
+    for field in (
+        "force_login_override",
+        "cooldown_seconds",
+        "repeat_window_minutes",
+        "skip_vote_threshold",
+        "broadcast_message",
+    ):
         value = getattr(body, field)
         if value is not None:
             setattr(queue, field, value)
@@ -70,7 +101,12 @@ async def update_settings(request: Request, body: QueueSettingsBody, queue: Queu
 
 @router.get("/skip-votes/{track_uri:path}")
 @limiter.limit("60/minute")
-async def get_skip_votes(track_uri: str, request: Request, queue: Queue = Depends(require_queue), db: AsyncSession = Depends(get_db)):
+async def get_skip_votes(
+    track_uri: str,
+    request: Request,
+    queue: Queue = Depends(require_queue),
+    db: AsyncSession = Depends(get_db),
+):
     count = await SkipVote.count(queue.id, track_uri, db)
     required = queue.votes_required(await queue.active_guest_count(db))
     return {"count": count, "required": required}
@@ -78,7 +114,11 @@ async def get_skip_votes(track_uri: str, request: Request, queue: Queue = Depend
 
 @router.post("/skip")
 @limiter.limit("10/minute")
-async def host_skip(request: Request, queue: Queue = Depends(require_queue), db: AsyncSession = Depends(get_db)):
+async def host_skip(
+    request: Request,
+    queue: Queue = Depends(require_queue),
+    db: AsyncSession = Depends(get_db),
+):
     await queue.spotify.skip_to_next()
     await db.commit()
     return {"ok": True}
@@ -86,7 +126,11 @@ async def host_skip(request: Request, queue: Queue = Depends(require_queue), db:
 
 @router.get("/vibe-drift")
 @limiter.limit("30/minute")
-async def vibe_drift(request: Request, queue: Queue = Depends(require_queue), db: AsyncSession = Depends(get_db)):
+async def vibe_drift(
+    request: Request,
+    queue: Queue = Depends(require_queue),
+    db: AsyncSession = Depends(get_db),
+):
     """Avg decision score binned into 10 chronological buckets. Shows party energy over time."""
     decisions = await queue.recent_decisions(db, limit=1000)
     decisions = sorted(decisions, key=lambda d: d.decided_at)
@@ -95,7 +139,7 @@ async def vibe_drift(request: Request, queue: Queue = Depends(require_queue), db
     bucket_size = max(1, len(decisions) // 10)
     labels, scores, rates = [], [], []
     for i in range(0, len(decisions), bucket_size):
-        chunk = decisions[i:i + bucket_size]
+        chunk = decisions[i : i + bucket_size]
         labels.append(chunk[0].decided_at.strftime("%H:%M"))
         scores.append(round(sum(d.similarity for d in chunk) / len(chunk), 2))
         rates.append(round(100 * sum(1 for d in chunk if d.allowed) / len(chunk)))
@@ -104,7 +148,11 @@ async def vibe_drift(request: Request, queue: Queue = Depends(require_queue), db
 
 @router.get("/token-health")
 @limiter.limit("30/minute")
-async def token_health(request: Request, queue: Queue = Depends(require_queue), db: AsyncSession = Depends(get_db)):
+async def token_health(
+    request: Request,
+    queue: Queue = Depends(require_queue),
+    db: AsyncSession = Depends(get_db),
+):
     """Check Spotify connection. Commits any token refresh that occurs so it persists."""
     try:
         me = await queue.spotify.me()
@@ -116,7 +164,11 @@ async def token_health(request: Request, queue: Queue = Depends(require_queue), 
 
 @router.get("/decisions-json")
 @limiter.limit("120/minute")
-async def get_decisions_json(request: Request, queue: Queue = Depends(require_queue), db: AsyncSession = Depends(get_db)):
+async def get_decisions_json(
+    request: Request,
+    queue: Queue = Depends(require_queue),
+    db: AsyncSession = Depends(get_db),
+):
     decisions = await queue.recent_decisions(db, limit=100)
     bans = await GuestBan.for_queue(queue.id, db)
     banned_ids = {b.identifier for b in bans}
@@ -145,19 +197,21 @@ async def get_decisions_json(request: Request, queue: Queue = Depends(require_qu
         else:
             identifier = d.requester_fingerprint
             name = fp_to_name.get(identifier, "Unknown") if identifier else "Unknown"
-        items.append({
-            "id": d.id,
-            "track_title": d.track_title,
-            "track_artists": d.track_artists,
-            "allowed": d.allowed,
-            "reason": d.reason,
-            "similarity": round(d.similarity * 100),
-            "host_override": d.host_override,
-            "fingerprint": identifier,
-            "guest_name": name,
-            "banned": identifier in banned_ids,
-            "decided_at": d.decided_at.strftime("%H:%M"),
-        })
+        items.append(
+            {
+                "id": d.id,
+                "track_title": d.track_title,
+                "track_artists": d.track_artists,
+                "allowed": d.allowed,
+                "reason": d.reason,
+                "similarity": round(d.similarity * 100),
+                "host_override": d.host_override,
+                "fingerprint": identifier,
+                "guest_name": name,
+                "banned": identifier in banned_ids,
+                "decided_at": d.decided_at.strftime("%H:%M"),
+            }
+        )
 
     seen_fp: set[str] = set()
     requesters = []
@@ -172,7 +226,12 @@ async def get_decisions_json(request: Request, queue: Queue = Depends(require_qu
 
 @router.post("/ban")
 @limiter.limit("20/minute")
-async def ban_guest(request: Request, body: dict, queue: Queue = Depends(require_queue), db: AsyncSession = Depends(get_db)):
+async def ban_guest(
+    request: Request,
+    body: dict,
+    queue: Queue = Depends(require_queue),
+    db: AsyncSession = Depends(get_db),
+):
     identifier = (body.get("identifier") or "").strip()
     if not identifier:
         raise HTTPException(400, "identifier required")
@@ -182,7 +241,11 @@ async def ban_guest(request: Request, body: dict, queue: Queue = Depends(require
 
 @router.get("/status")
 @limiter.limit("60/minute")
-async def get_status(request: Request, queue: Queue = Depends(require_queue), db: AsyncSession = Depends(get_db)):
+async def get_status(
+    request: Request,
+    queue: Queue = Depends(require_queue),
+    db: AsyncSession = Depends(get_db),
+):
     decisions = await queue.recent_decisions(db, limit=1000)
     instruction = await queue.latest_instruction(db)
     return {
@@ -190,6 +253,10 @@ async def get_status(request: Request, queue: Queue = Depends(require_queue), db
         "accepted": sum(1 for d in decisions if d.allowed),
         "rejected": sum(1 for d in decisions if not d.allowed),
         "overrides": sum(1 for d in decisions if d.host_override),
-        "avg_gpt_score": round(sum(d.gpt_score for d in decisions) / len(decisions), 2) if decisions else 0,
+        "avg_gpt_score": (
+            round(sum(d.gpt_score for d in decisions) / len(decisions), 2)
+            if decisions
+            else 0
+        ),
         "instruction": {"prompt": instruction.prompt if instruction else None},
     }

@@ -3,19 +3,18 @@ import os
 
 from openai import AsyncOpenAI
 
-
 _TAG_ALIASES = {
-    "edm":             ["electronic", "dance", "house", "edm"],
-    "electronic":      ["electronic", "edm", "house", "dance"],
-    "r&b":             ["r&b", "rnb", "soul"],
-    "rnb":             ["r&b", "rnb"],
+    "edm": ["electronic", "dance", "house", "edm"],
+    "electronic": ["electronic", "edm", "house", "dance"],
+    "r&b": ["r&b", "rnb", "soul"],
+    "rnb": ["r&b", "rnb"],
     "alternative rock": ["alternative", "alt rock", "alternative rock"],
-    "indie rock":      ["indie", "indie rock"],
-    "pop punk":        ["pop punk", "pop-punk", "punk"],
-    "rap":             ["rap", "hip hop", "hip-hop"],
-    "hip hop":         ["hip hop", "hip-hop", "rap"],
-    "k-pop":           ["k-pop", "kpop", "korean"],
-    "korean":          ["korean", "k-pop", "kpop"],
+    "indie rock": ["indie", "indie rock"],
+    "pop punk": ["pop punk", "pop-punk", "punk"],
+    "rap": ["rap", "hip hop", "hip-hop"],
+    "hip hop": ["hip hop", "hip-hop", "rap"],
+    "k-pop": ["k-pop", "kpop", "korean"],
+    "korean": ["korean", "k-pop", "kpop"],
 }
 
 
@@ -38,7 +37,9 @@ def tag_matches(needle: str, haystack: list[str]) -> bool:
     return False
 
 
-def tag_overlap_score(track_tags: list[str], ideal_tags: list[str]) -> tuple[float, list[str]]:
+def tag_overlap_score(
+    track_tags: list[str], ideal_tags: list[str]
+) -> tuple[float, list[str]]:
     if not ideal_tags:
         return 0.5, []
     matched = [t for t in track_tags if any(tag_matches(i, [t]) for i in ideal_tags)]
@@ -58,8 +59,9 @@ def audio_match_score(track_features: dict, ideal_features: dict) -> float:
     return 1.0 - (sum(diffs) / len(diffs))
 
 
-def build_track_doc(title: str, artists: list[str], genres: list[str],
-                    tags: list[str], blurb: str = "") -> str:
+def build_track_doc(
+    title: str, artists: list[str], genres: list[str], tags: list[str], blurb: str = ""
+) -> str:
     parts = [f"{title} by {', '.join(artists)}"]
     if blurb:
         parts.append(blurb)
@@ -71,7 +73,9 @@ def build_track_doc(title: str, artists: list[str], genres: list[str],
 
 
 def build_reason(embed_sim: float, matched_tags: list[str]) -> str:
-    tag_str = f" — {', '.join(matched_tags[:3])}" if matched_tags else " — no tag overlap"
+    tag_str = (
+        f" — {', '.join(matched_tags[:3])}" if matched_tags else " — no tag overlap"
+    )
     if embed_sim >= 0.65:
         return f"Strong vibe match{tag_str}"
     if embed_sim >= 0.45:
@@ -82,6 +86,7 @@ def build_reason(embed_sim: float, matched_tags: list[str]) -> str:
 async def expand_instruction(prompt: str) -> tuple[str, str, dict]:
     from api.modules.metrics import record_ai_call
     from api.modules.prompts import load
+
     r = await _get_client().chat.completions.create(
         model="gpt-4o-mini",
         messages=[
@@ -93,12 +98,17 @@ async def expand_instruction(prompt: str) -> tuple[str, str, dict]:
     )
     await record_ai_call("chat", r.usage.total_tokens if r.usage else 500)
     data = json.loads(r.choices[0].message.content)
-    return data.get("expanded", prompt), data.get("negative", ""), data.get("filters", {})
+    return (
+        data.get("expanded", prompt),
+        data.get("negative", ""),
+        data.get("filters", {}),
+    )
 
 
 async def generate_track_blurb(title: str, artists: list[str]) -> str:
     from api.modules.metrics import record_ai_call
     from api.modules.prompts import load
+
     try:
         r = await _get_client().chat.completions.create(
             model="gpt-4o-mini",
@@ -116,15 +126,19 @@ async def generate_track_blurb(title: str, artists: list[str]) -> str:
 
 async def generate_exemplars(prompt: str) -> list[str]:
     from api.modules.metrics import record_ai_call
+
     try:
         r = await _get_client().chat.completions.create(
             model="gpt-4o-mini",
             messages=[
-                {"role": "system", "content": (
-                    "Return JSON {\"tracks\": [\"Title - Artist\", ...]}. "
-                    "Given a music vibe instruction, name 6 well-known tracks that perfectly fit. "
-                    "Be specific and well-known. No commentary."
-                )},
+                {
+                    "role": "system",
+                    "content": (
+                        'Return JSON {"tracks": ["Title - Artist", ...]}. '
+                        "Given a music vibe instruction, name 6 well-known tracks that perfectly fit. "
+                        "Be specific and well-known. No commentary."
+                    ),
+                },
                 {"role": "user", "content": prompt},
             ],
             response_format={"type": "json_object"},
@@ -136,23 +150,31 @@ async def generate_exemplars(prompt: str) -> list[str]:
         return []
 
 
-async def llm_judge_track(prompt: str, title: str, artists: list[str],
-                          genres: list[str]) -> bool:
+async def llm_judge_track(
+    prompt: str, title: str, artists: list[str], genres: list[str]
+) -> bool:
     from api.modules.metrics import record_ai_call
+
     try:
         r = await _get_client().chat.completions.create(
             model="gpt-4o-mini",
             messages=[
-                {"role": "system", "content": (
-                    "You decide if a song fits a host's vibe instruction. "
-                    "Use cultural and musical knowledge. Pay attention to era constraints. "
-                    "Return JSON {\"fits\": true|false} only."
-                )},
-                {"role": "user", "content": (
-                    f"Vibe instruction: {prompt}\n"
-                    f"Song: {title} by {', '.join(artists)}\n"
-                    f"Genres: {', '.join(genres)}"
-                )},
+                {
+                    "role": "system",
+                    "content": (
+                        "You decide if a song fits a host's vibe instruction. "
+                        "Use cultural and musical knowledge. Pay attention to era constraints. "
+                        'Return JSON {"fits": true|false} only.'
+                    ),
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        f"Vibe instruction: {prompt}\n"
+                        f"Song: {title} by {', '.join(artists)}\n"
+                        f"Genres: {', '.join(genres)}"
+                    ),
+                },
             ],
             response_format={"type": "json_object"},
             max_completion_tokens=20,

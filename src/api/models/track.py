@@ -21,7 +21,9 @@ class Track(SQLModel, table=True):
     preview_url: str = Field(default="")
     genres: str = Field(default="[]")
     lastfm_tags: str = Field(default="[]")
-    audio_features: str = Field(default="{}")  # JSON: energy, danceability, valence, tempo
+    audio_features: str = Field(
+        default="{}"
+    )  # JSON: energy, danceability, valence, tempo
     blurb: str = Field(default="")
     embedding: str = Field(default="")
     audio_embedding: str = Field(default="")
@@ -41,20 +43,34 @@ class Track(SQLModel, table=True):
         from api.modules.lastfm import get_track_tags
 
         raw = await spotify.get_track(track_id)
-        genres = await spotify.get_artist_genres(raw["artist_ids"][0]) if raw["artist_ids"] else []
+        genres = (
+            await spotify.get_artist_genres(raw["artist_ids"][0])
+            if raw["artist_ids"]
+            else []
+        )
         tags = await get_track_tags(raw["name"], next(iter(raw["artists"]), ""))
         audio = await spotify.get_audio_features(track_id)
         blurb = await generate_track_blurb(raw["name"], raw["artists"])
         doc = build_track_doc(raw["name"], raw["artists"], genres, tags, blurb)
         values = {
-            "id": track_id, "title": raw["name"], "artists": json.dumps(raw["artists"]),
-            "cover_url": raw["cover"], "preview_url": raw.get("preview_url", ""),
-            "genres": json.dumps(genres), "lastfm_tags": json.dumps(tags),
-            "audio_features": json.dumps(audio), "blurb": blurb,
+            "id": track_id,
+            "title": raw["name"],
+            "artists": json.dumps(raw["artists"]),
+            "cover_url": raw["cover"],
+            "preview_url": raw.get("preview_url", ""),
+            "genres": json.dumps(genres),
+            "lastfm_tags": json.dumps(tags),
+            "audio_features": json.dumps(audio),
+            "blurb": blurb,
             "embedding": serialize(await embed(doc)),
-            "audio_embedding": "", "fetched_at": utcnow(),
+            "audio_embedding": "",
+            "fetched_at": utcnow(),
         }
-        stmt = pg_insert(cls).values(**values).on_conflict_do_nothing(index_elements=["id"])
+        stmt = (
+            pg_insert(cls)
+            .values(**values)
+            .on_conflict_do_nothing(index_elements=["id"])
+        )
         await db.execute(stmt)
         await db.commit()
         result = await db.execute(select(cls).where(cls.id == track_id))

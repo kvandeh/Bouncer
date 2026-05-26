@@ -7,28 +7,36 @@ os.chdir(os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from api.modules.embeddings import centroid, cosine_similarity, deserialize, serialize
 from api.modules.filter import (
-    audio_match_score, build_reason, build_track_doc, tag_matches, tag_overlap_score,
+    audio_match_score,
+    build_reason,
+    build_track_doc,
+    tag_matches,
+    tag_overlap_score,
 )
 
 
 def _make_track(artists="Black Sabbath", genres=None, tags=None, audio=None):
     import json as _json
     from types import SimpleNamespace
+
     return SimpleNamespace(
         artists=_json.dumps([artists] if isinstance(artists, str) else artists),
         genres=_json.dumps(genres or []),
         lastfm_tags=_json.dumps(tags or []),
         audio_features=_json.dumps(audio or {}),
         embedding=serialize([0.0] * 4),
-        title="x", id="x",
+        title="x",
+        id="x",
     )
 
 
 def _hard_filter(filters, track):
     from api.models.instruction import Instruction, _TrackView
+
     view = _TrackView(track)
-    instruction = Instruction(prompt="", expanded_query="", hard_filters="{}",
-                              embedding=serialize([0.0] * 4))
+    instruction = Instruction(
+        prompt="", expanded_query="", hard_filters="{}", embedding=serialize([0.0] * 4)
+    )
     return instruction._hard_filter_rejection(filters, view)
 
 
@@ -233,6 +241,7 @@ def test_audio_match_partial_set_returns_expected():
 def test_tag_overlap_denominator_uses_ideal_count():
     score, _ = tag_overlap_score(["pop"], ["pop"] + ["x"] * 9)
     import math as _m
+
     assert _m.isclose(score, 1 / 3, abs_tol=0.01)
 
 

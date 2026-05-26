@@ -11,5 +11,16 @@ from .skip_vote import SkipVote
 from .track import Track
 from .user import User
 
-__all__ = ["SQLModel", "Decision", "GuestBan", "Instruction", "InstructionCache",
-           "LLMJudgeCache", "Queue", "Setting", "SkipVote", "Track", "User"]
+__all__ = [
+    "SQLModel",
+    "Decision",
+    "GuestBan",
+    "Instruction",
+    "InstructionCache",
+    "LLMJudgeCache",
+    "Queue",
+    "Setting",
+    "SkipVote",
+    "Track",
+    "User",
+]

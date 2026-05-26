@@ -25,11 +25,15 @@ class SpotifyClient:
 
     async def _refresh(self) -> None:
         async with httpx.AsyncClient() as c:
-            r = await c.post(SPOTIFY_TOKEN_URL, data={
-                "grant_type": "refresh_token",
-                "refresh_token": self._q.spotify_refresh_token,
-                "client_id": self._client_id,
-            }, timeout=10)
+            r = await c.post(
+                SPOTIFY_TOKEN_URL,
+                data={
+                    "grant_type": "refresh_token",
+                    "refresh_token": self._q.spotify_refresh_token,
+                    "client_id": self._client_id,
+                },
+                timeout=10,
+            )
             if r.status_code in (400, 401):
                 raise HTTPException(401, "Spotify session expired. Please reconnect.")
             r.raise_for_status()
@@ -49,16 +53,22 @@ class SpotifyClient:
                 await asyncio.sleep(0.8)
                 r = await c.get(url, headers=headers, params=params, timeout=10)
         if r.status_code >= 500:
-            raise HTTPException(503, f"Spotify is temporarily unavailable ({r.status_code}). Try again in a moment.")
+            raise HTTPException(
+                503,
+                f"Spotify is temporarily unavailable ({r.status_code}). Try again in a moment.",
+            )
         r.raise_for_status()
         return r.json()
 
     async def _post(self, path: str, **params) -> None:
         token = await self._token()
         async with httpx.AsyncClient() as c:
-            r = await c.post(f"{SPOTIFY_API}/{path.lstrip('/')}",
-                             headers={"Authorization": f"Bearer {token}"},
-                             params=params, timeout=10)
+            r = await c.post(
+                f"{SPOTIFY_API}/{path.lstrip('/')}",
+                headers={"Authorization": f"Bearer {token}"},
+                params=params,
+                timeout=10,
+            )
             r.raise_for_status()
 
     async def me(self) -> dict:
@@ -69,7 +79,9 @@ class SpotifyClient:
         return [_format(t) for t in data["tracks"]["items"]]
 
     async def get_track(self, track_id: str) -> dict:
-        return _format(await self._get(f"/tracks/{track_id.removeprefix('spotify:track:')}"))
+        return _format(
+            await self._get(f"/tracks/{track_id.removeprefix('spotify:track:')}")
+        )
 
     async def get_artist_genres(self, artist_id: str) -> list[str]:
         return (await self._get(f"/artists/{artist_id}")).get("genres", [])
@@ -78,8 +90,16 @@ class SpotifyClient:
         clean_id = track_id.removeprefix("spotify:track:")
         try:
             data = await self._get(f"/audio-features/{clean_id}")
-            keys = ("energy", "danceability", "valence", "acousticness",
-                    "instrumentalness", "liveness", "speechiness", "tempo")
+            keys = (
+                "energy",
+                "danceability",
+                "valence",
+                "acousticness",
+                "instrumentalness",
+                "liveness",
+                "speechiness",
+                "tempo",
+            )
             return {k: data[k] for k in keys if k in data}
         except Exception:
             return {}
@@ -89,7 +109,10 @@ class SpotifyClient:
             await self._post("/me/player/queue", uri=uri)
         except httpx.HTTPStatusError as e:
             if e.response.status_code == 404:
-                raise HTTPException(503, "No active Spotify device — start playing something on Spotify first.")
+                raise HTTPException(
+                    503,
+                    "No active Spotify device — start playing something on Spotify first.",
+                )
             raise
 
     async def currently_playing(self) -> dict | None:
@@ -98,8 +121,11 @@ class SpotifyClient:
         except HTTPException:
             return None
         async with httpx.AsyncClient() as c:
-            r = await c.get(f"{SPOTIFY_API}/me/player/currently-playing",
-                            headers={"Authorization": f"Bearer {token}"}, timeout=10)
+            r = await c.get(
+                f"{SPOTIFY_API}/me/player/currently-playing",
+                headers={"Authorization": f"Bearer {token}"},
+                timeout=10,
+            )
         if r.status_code in (204, 401, 403, 404) or not r.content:
             return None
         r.raise_for_status()

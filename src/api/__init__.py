@@ -41,8 +41,8 @@ app = FastAPI(
     redoc_url=None,
     openapi_tags=[
         {"name": "tracks", "description": "Guest-facing song search and requests."},
-        {"name": "queue",  "description": "Host controls — session-protected."},
-        {"name": "auth",   "description": "Spotify OAuth flow."},
+        {"name": "queue", "description": "Host controls — session-protected."},
+        {"name": "auth", "description": "Spotify OAuth flow."},
     ],
 )
 
@@ -176,7 +176,11 @@ async def custom_docs():
 </html>""")
 
 
-app.mount("/static", StaticFiles(directory=Path(__file__).resolve().parent.parent / "static"), name="static")
+app.mount(
+    "/static",
+    StaticFiles(directory=Path(__file__).resolve().parent.parent / "static"),
+    name="static",
+)
 
 app.include_router(auth_router)
 app.include_router(admin_router, include_in_schema=False)

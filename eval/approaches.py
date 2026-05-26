@@ -8,6 +8,7 @@ Each approach implements:
 Fixtures saved to eval/fixtures/<approach>.json. Atomic writes (tmp+rename)
 so killing mid-run doesn't corrupt them.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -20,11 +21,12 @@ from pathlib import Path
 FIXTURE_DIR = Path(__file__).parent / "fixtures"
 FIXTURE_DIR.mkdir(exist_ok=True)
 
-EMBED_CONCURRENCY = 40   # tier-1 limit is 3000 RPM = 50/s
-CHAT_CONCURRENCY = 10    # tier-1 limit is 500 RPM ≈ 8/s, allow some burst
+EMBED_CONCURRENCY = 40  # tier-1 limit is 3000 RPM = 50/s
+CHAT_CONCURRENCY = 10  # tier-1 limit is 500 RPM ≈ 8/s, allow some burst
 
 
 # ── utilities ─────────────────────────────────────────────────────────────────
+
 
 def cosine(a, b):
     if not a or not b:
@@ -38,7 +40,11 @@ def cosine(a, b):
 def tag_overlap(track_tags, ideal_tags):
     if not ideal_tags:
         return 0.5, []
-    matched = [t for t in track_tags if any(i.lower() in t.lower() or t.lower() in i.lower() for i in ideal_tags)]
+    matched = [
+        t
+        for t in track_tags
+        if any(i.lower() in t.lower() or t.lower() in i.lower() for i in ideal_tags)
+    ]
     return min(1.0, len(matched) / max(len(ideal_tags) * 0.3, 1)), matched
 
 
@@ -59,6 +65,7 @@ def save_json_atomic(path: Path, data):
 
 def get_openai():
     from openai import AsyncOpenAI
+
     return AsyncOpenAI(api_key=os.environ["OPENAI_API_KEY"])
 
 
@@ -84,8 +91,10 @@ async def expand_instruction(client, prompt):
     async with _chat_sem:
         r = await client.chat.completions.create(
             model="gpt-4o-mini",
-            messages=[{"role": "system", "content": _load_system("expand_instruction")},
-                      {"role": "user", "content": prompt}],
+            messages=[
+                {"role": "system", "content": _load_system("expand_instruction")},
+                {"role": "user", "content": prompt},
+            ],
             response_format={"type": "json_object"},
             max_completion_tokens=400,
         )
@@ -97,8 +106,10 @@ async def generate_blurb(client, title, artist):
         try:
             r = await client.chat.completions.create(
                 model="gpt-4o-mini",
-                messages=[{"role": "system", "content": _load_system("track_blurb")},
-                          {"role": "user", "content": f"{title} by {artist}"}],
+                messages=[
+                    {"role": "system", "content": _load_system("track_blurb")},
+                    {"role": "user", "content": f"{title} by {artist}"},
+                ],
                 max_completion_tokens=120,
             )
             return (r.choices[0].message.content or "").strip()
@@ -111,11 +122,14 @@ async def fetch_exemplars(client, prompt):
         r = await client.chat.completions.create(
             model="gpt-4o-mini",
             messages=[
-                {"role": "system", "content": (
-                    "Return JSON {\"tracks\": [\"Title - Artist\", ...]}. "
-                    "Given a music vibe instruction, name 6 well-known tracks that perfectly fit. "
-                    "Be specific and well-known. No commentary."
-                )},
+                {
+                    "role": "system",
+                    "content": (
+                        'Return JSON {"tracks": ["Title - Artist", ...]}. '
+                        "Given a music vibe instruction, name 6 well-known tracks that perfectly fit. "
+                        "Be specific and well-known. No commentary."
+                    ),
+                },
                 {"role": "user", "content": prompt},
             ],
             response_format={"type": "json_object"},
@@ -204,7 +218,9 @@ def _passes_hard_filters(song, filters, tags):
     # overruled. Prevents "rock" in exclude_genres from rejecting "indie rock"
     # tracks when the host wanted indie.
     ideal_tags = filters.get("ideal_tags", [])
-    has_positive = any(_tag_matches(it, tags) for it in ideal_tags) if ideal_tags else False
+    has_positive = (
+        any(_tag_matches(it, tags) for it in ideal_tags) if ideal_tags else False
+    )
     if has_positive:
         return True
     for ex in filters.get("exclude_genres", []):
@@ -215,6 +231,7 @@ def _passes_hard_filters(song, filters, tags):
 
 
 # ── approach base ─────────────────────────────────────────────────────────────
+
 
 @dataclass
 class Approach:
@@ -234,15 +251,18 @@ class Approach:
 
 # ── batched concurrent helpers ────────────────────────────────────────────────
 
+
 async def _embed_all_songs(client, songs, fx_songs, doc_fn):
     """Embed every song whose id isn't in fx_songs. doc_fn(song) -> text."""
     missing = [s for s in songs if s["id"] not in fx_songs]
     if not missing:
         return
+
     async def go(s):
         doc = doc_fn(s)
         vec = await embed_text(client, doc)
         return s["id"], {"embed": vec}
+
     print(f"    embedding {len(missing)} songs…", flush=True)
     results = await asyncio.gather(*(go(s) for s in missing))
     for sid, payload in results:
@@ -262,10 +282,18 @@ async def _prep_prompts(client, prompts, fx_prompts, *, use_exemplars=False):
         text_vec = await embed_text(client, expanded)
         if use_exemplars:
             exemplars = await fetch_exemplars(client, p["prompt"])
-            ex_vecs = await asyncio.gather(*(embed_text(client, e) for e in exemplars)) if exemplars else []
+            ex_vecs = (
+                await asyncio.gather(*(embed_text(client, e) for e in exemplars))
+                if exemplars
+                else []
+            )
             embed_vec = _avg([text_vec] + ex_vecs) if ex_vecs else text_vec
-            return p["id"], {"expanded": expanded, "filters": filters,
-                             "exemplars": exemplars, "embed": embed_vec}
+            return p["id"], {
+                "expanded": expanded,
+                "filters": filters,
+                "exemplars": exemplars,
+                "embed": embed_vec,
+            }
         return p["id"], {"expanded": expanded, "filters": filters, "embed": text_vec}
 
     results = await asyncio.gather(*(go(p) for p in missing))
@@ -274,6 +302,7 @@ async def _prep_prompts(client, prompts, fx_prompts, *, use_exemplars=False):
 
 
 # ── Approach 1: baseline ──────────────────────────────────────────────────────
+
 
 class Baseline(Approach):
     def __init__(self):
@@ -302,6 +331,7 @@ class Baseline(Approach):
 
 # ── Approach 2: + Track blurb ─────────────────────────────────────────────────
 
+
 class WithBlurb(Approach):
     def __init__(self):
         super().__init__(key="blurb", name="+ Track blurb (research §2.3)")
@@ -310,7 +340,9 @@ class WithBlurb(Approach):
         fx = load_json(self.fixture_path()) or {"songs": {}, "prompts": {}}
         missing_songs = [s for s in songs if s["id"] not in fx["songs"]]
         if missing_songs:
-            print(f"    blurb-ing {len(missing_songs)} songs (chat + embed)…", flush=True)
+            print(
+                f"    blurb-ing {len(missing_songs)} songs (chat + embed)…", flush=True
+            )
 
             async def go(s):
                 blurb = await generate_blurb(client, s["title"], s["artist"])
@@ -343,6 +375,7 @@ class WithBlurb(Approach):
 
 # ── Approach 3: blurb + hard filters (required tags + artists) ────────────────
 
+
 class BlurbPlusRequired(Approach):
     def __init__(self):
         super().__init__(key="blurb_required", name="+ Blurb + required tags/artists")
@@ -366,9 +399,12 @@ class BlurbPlusRequired(Approach):
 
 # ── Approach 4: + exemplar centroid ───────────────────────────────────────────
 
+
 class ExemplarCentroid(Approach):
     def __init__(self):
-        super().__init__(key="exemplar", name="+ Blurb + hard filters + exemplar centroid")
+        super().__init__(
+            key="exemplar", name="+ Blurb + hard filters + exemplar centroid"
+        )
 
     async def prepare(self, songs, prompts, client):
         wb = WithBlurb()
@@ -394,6 +430,7 @@ class ExemplarCentroid(Approach):
 
 # ── Approach 5: local MiniLM ──────────────────────────────────────────────────
 
+
 class LocalMiniLM(Approach):
     def __init__(self):
         super().__init__(key="minilm", name="Local MiniLM embeddings (free)")
@@ -402,25 +439,37 @@ class LocalMiniLM(Approach):
         try:
             from sentence_transformers import SentenceTransformer
         except ImportError:
-            print("    ⚠ sentence-transformers not installed — skipping. `pip install sentence-transformers` to enable.", flush=True)
+            print(
+                "    ⚠ sentence-transformers not installed — skipping. `pip install sentence-transformers` to enable.",
+                flush=True,
+            )
             return None
         model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
         fx = load_json(self.fixture_path()) or {"songs": {}, "prompts": {}}
         missing_songs = [s for s in songs if s["id"] not in fx["songs"]]
         if missing_songs:
-            print(f"    minilm embedding {len(missing_songs)} songs (local)…", flush=True)
+            print(
+                f"    minilm embedding {len(missing_songs)} songs (local)…", flush=True
+            )
             docs = [_song_doc(s) for s in missing_songs]
             vecs = model.encode(docs)
             for s, v in zip(missing_songs, vecs):
                 fx["songs"][s["id"]] = {"embed": v.tolist()}
         missing_prompts = [p for p in prompts if p["id"] not in fx["prompts"]]
         if missing_prompts:
-            exps = await asyncio.gather(*(expand_instruction(client, p["prompt"]) for p in missing_prompts))
-            texts = [e.get("expanded", p["prompt"]) for p, e in zip(missing_prompts, exps)]
+            exps = await asyncio.gather(
+                *(expand_instruction(client, p["prompt"]) for p in missing_prompts)
+            )
+            texts = [
+                e.get("expanded", p["prompt"]) for p, e in zip(missing_prompts, exps)
+            ]
             vecs = model.encode(texts)
             for p, e, v in zip(missing_prompts, exps, vecs):
-                fx["prompts"][p["id"]] = {"expanded": e.get("expanded", p["prompt"]),
-                                           "filters": e.get("filters", {}), "embed": v.tolist()}
+                fx["prompts"][p["id"]] = {
+                    "expanded": e.get("expanded", p["prompt"]),
+                    "filters": e.get("filters", {}),
+                    "embed": v.tolist(),
+                }
         save_json_atomic(self.fixture_path(), fx)
         return fx
 
@@ -446,8 +495,12 @@ class Hybrid(Approach):
     (what the host doesn't want). We embed it separately and subtract from score:
         score = cosine(track, positive_centroid) − λ · cosine(track, negative)
     """
+
     def __init__(self):
-        super().__init__(key="hybrid", name="Hybrid (lowered τ + mood-tags + anti-vector + exemplars)")
+        super().__init__(
+            key="hybrid",
+            name="Hybrid (lowered τ + mood-tags + anti-vector + exemplars)",
+        )
         self.threshold = 0.20
         self.lambda_neg = 0.6
 
@@ -458,7 +511,11 @@ class Hybrid(Approach):
         fx["songs"] = wb_fx["songs"]
         missing = [p for p in prompts if p["id"] not in fx["prompts"]]
         if missing:
-            print(f"    expanding (with negative) + exemplars for {len(missing)} prompts…", flush=True)
+            print(
+                f"    expanding (with negative) + exemplars for {len(missing)} prompts…",
+                flush=True,
+            )
+
             async def go(p):
                 exp = await expand_instruction(client, p["prompt"])
                 expanded = exp.get("expanded", p["prompt"])
@@ -466,11 +523,22 @@ class Hybrid(Approach):
                 filters = exp.get("filters", {})
                 exemplars = await fetch_exemplars(client, p["prompt"])
                 pos_vec = await embed_text(client, expanded)
-                ex_vecs = await asyncio.gather(*(embed_text(client, e) for e in exemplars)) if exemplars else []
+                ex_vecs = (
+                    await asyncio.gather(*(embed_text(client, e) for e in exemplars))
+                    if exemplars
+                    else []
+                )
                 pos_centroid = _avg([pos_vec] + ex_vecs) if ex_vecs else pos_vec
                 neg_vec = await embed_text(client, negative) if negative else None
-                return p["id"], {"expanded": expanded, "negative": negative, "filters": filters,
-                                 "exemplars": exemplars, "embed": pos_centroid, "neg_embed": neg_vec}
+                return p["id"], {
+                    "expanded": expanded,
+                    "negative": negative,
+                    "filters": filters,
+                    "exemplars": exemplars,
+                    "embed": pos_centroid,
+                    "neg_embed": neg_vec,
+                }
+
             results = await asyncio.gather(*(go(p) for p in missing))
             for pid, payload in results:
                 fx["prompts"][pid] = payload
@@ -502,8 +570,12 @@ class HybridV2(Approach):
       • τ_required = 0.05  when required_tags or required_artists matched
       • τ_default  = 0.30  otherwise (pure-vibe prompts)
     """
+
     def __init__(self):
-        super().__init__(key="hybrid_v2", name="Hybrid v2 (tier-threshold + exemplar + anti-vec + mood)")
+        super().__init__(
+            key="hybrid_v2",
+            name="Hybrid v2 (tier-threshold + exemplar + anti-vec + mood)",
+        )
         self.threshold_default = 0.30
         self.threshold_required = 0.05
         self.lambda_neg = 0.25
@@ -544,8 +616,11 @@ class LLMJudgeFallback(Approach):
     Production cost: borderline (track, vibe) pairs are cached on the Decision
     row, so the cost amortizes to near-zero for typical party flows.
     """
+
     def __init__(self):
-        super().__init__(key="llm_judge", name="Exemplar + LLM judge fallback (gray zone)")
+        super().__init__(
+            key="llm_judge", name="Exemplar + LLM judge fallback (gray zone)"
+        )
         self.lo = 0.15
         self.hi = 0.55
         self.cache_path = FIXTURE_DIR / "llm_judge_cache.json"
@@ -558,6 +633,7 @@ class LLMJudgeFallback(Approach):
         cache = load_json(self.cache_path) or {}
         labels_path = Path(__file__).parent / "labels.csv"
         import csv as _csv
+
         with open(labels_path, newline="", encoding="utf-8") as f:
             label_rows = list(_csv.DictReader(f))
         songs_by_id = {s["id"]: s for s in songs}
@@ -582,33 +658,46 @@ class LLMJudgeFallback(Approach):
                 if key not in cache:
                     borderline.append((key, song, prompt))
         if borderline:
-            print(f"    LLM-judging {len(borderline)} borderline (prompt, song) pairs…", flush=True)
+            print(
+                f"    LLM-judging {len(borderline)} borderline (prompt, song) pairs…",
+                flush=True,
+            )
+
             async def judge(key, song, prompt):
                 async with _chat_sem:
                     try:
                         r = await client.chat.completions.create(
                             model="gpt-4o-mini",
                             messages=[
-                                {"role": "system", "content": (
-                                    "You decide if a song fits a host's vibe instruction. "
-                                    "Use cultural and musical knowledge. Pay attention to era constraints "
-                                    "(e.g. '90s hip hop' = released in the 1990s only). "
-                                    "Return JSON {\"fits\": true|false} only."
-                                )},
-                                {"role": "user", "content": (
-                                    f"Vibe instruction: {prompt['prompt']}\n"
-                                    f"Song: {song['title']} by {song['artist']}\n"
-                                    f"Genres: {song['genres']}\n"
-                                    f"Era: {song.get('era', 'unknown')}\n"
-                                    f"Mood: {song.get('mood', 'unknown')}"
-                                )},
+                                {
+                                    "role": "system",
+                                    "content": (
+                                        "You decide if a song fits a host's vibe instruction. "
+                                        "Use cultural and musical knowledge. Pay attention to era constraints "
+                                        "(e.g. '90s hip hop' = released in the 1990s only). "
+                                        'Return JSON {"fits": true|false} only.'
+                                    ),
+                                },
+                                {
+                                    "role": "user",
+                                    "content": (
+                                        f"Vibe instruction: {prompt['prompt']}\n"
+                                        f"Song: {song['title']} by {song['artist']}\n"
+                                        f"Genres: {song['genres']}\n"
+                                        f"Era: {song.get('era', 'unknown')}\n"
+                                        f"Mood: {song.get('mood', 'unknown')}"
+                                    ),
+                                },
                             ],
                             response_format={"type": "json_object"},
                             max_completion_tokens=20,
                         )
-                        return key, bool(json.loads(r.choices[0].message.content).get("fits", False))
+                        return key, bool(
+                            json.loads(r.choices[0].message.content).get("fits", False)
+                        )
                     except Exception:
                         return key, None
+
             results = await asyncio.gather(*(judge(k, s, p) for k, s, p in borderline))
             for k, v in results:
                 if v is not None:
@@ -655,6 +744,7 @@ class AllLLMJudge(Approach):
     If embedding is at fault, this will outperform LLMJudgeFallback. If labels
     or LLM are at fault, this will plateau at the same place.
     """
+
     def __init__(self):
         super().__init__(key="all_llm", name="All-LLM judge (ceiling)")
         self.cache_path = FIXTURE_DIR / "all_llm_cache.json"
@@ -665,6 +755,7 @@ class AllLLMJudge(Approach):
         cache = load_json(self.cache_path) or {}
         labels_path = Path(__file__).parent / "labels.csv"
         import csv as _csv
+
         with open(labels_path, newline="", encoding="utf-8") as f:
             label_rows = list(_csv.DictReader(f))
         songs_by_id = {s["id"]: s for s in songs}
@@ -682,7 +773,10 @@ class AllLLMJudge(Approach):
             if key not in cache:
                 pending.append((key, song, prompt))
         if pending:
-            print(f"    LLM-judging ALL {len(pending)} hard-filter-passing pairs…", flush=True)
+            print(
+                f"    LLM-judging ALL {len(pending)} hard-filter-passing pairs…",
+                flush=True,
+            )
 
             async def judge(key, song, prompt):
                 async with _chat_sem:
@@ -690,20 +784,28 @@ class AllLLMJudge(Approach):
                         r = await client.chat.completions.create(
                             model="gpt-4o-mini",
                             messages=[
-                                {"role": "system", "content": (
-                                    "Does this song fit the host's vibe instruction? Use cultural and musical knowledge. "
-                                    "Be decisive. Return JSON {\"fits\": true|false} only."
-                                )},
-                                {"role": "user", "content": (
-                                    f"Vibe instruction: {prompt['prompt']}\n"
-                                    f"Song: {song['title']} by {song['artist']}\n"
-                                    f"Genres: {song['genres']}"
-                                )},
+                                {
+                                    "role": "system",
+                                    "content": (
+                                        "Does this song fit the host's vibe instruction? Use cultural and musical knowledge. "
+                                        'Be decisive. Return JSON {"fits": true|false} only.'
+                                    ),
+                                },
+                                {
+                                    "role": "user",
+                                    "content": (
+                                        f"Vibe instruction: {prompt['prompt']}\n"
+                                        f"Song: {song['title']} by {song['artist']}\n"
+                                        f"Genres: {song['genres']}"
+                                    ),
+                                },
                             ],
                             response_format={"type": "json_object"},
                             max_completion_tokens=20,
                         )
-                        return key, bool(json.loads(r.choices[0].message.content).get("fits", False))
+                        return key, bool(
+                            json.loads(r.choices[0].message.content).get("fits", False)
+                        )
                     except Exception:
                         return key, None
 
@@ -728,8 +830,11 @@ class RichContextJudge(Approach):
     """Exemplar + narrow gray + LLM judge with rich context (blurb + expanded + ideal_tags).
     Also uses gpt-4o (not mini) for the gray-zone calls. Higher cost, hopefully higher accuracy.
     """
+
     def __init__(self):
-        super().__init__(key="rich_judge", name="Rich-context LLM judge (gpt-4o, narrow gray)")
+        super().__init__(
+            key="rich_judge", name="Rich-context LLM judge (gpt-4o, narrow gray)"
+        )
         self.lo = 0.15
         self.hi = 0.55
         self.cache_path = FIXTURE_DIR / "rich_judge_cache.json"
@@ -739,7 +844,10 @@ class RichContextJudge(Approach):
         fx = await ec.prepare(songs, prompts, client)
         cache = load_json(self.cache_path) or {}
         import csv as _csv
-        with open(Path(__file__).parent / "labels.csv", newline="", encoding="utf-8") as f:
+
+        with open(
+            Path(__file__).parent / "labels.csv", newline="", encoding="utf-8"
+        ) as f:
             label_rows = list(_csv.DictReader(f))
         songs_by_id = {s["id"]: s for s in songs}
         prompts_by_id = {p["id"]: p for p in prompts}
@@ -778,22 +886,27 @@ class RichContextJudge(Approach):
                             f"GENRES: {song['genres']}\n"
                             f"CULTURAL CONTEXT: {blurb or '(none)'}\n\n"
                             f"Does this song fit the host's vibe? Consider genre, mood, era, energy, "
-                            f"and cultural context. Return JSON {{\"fits\": true|false}} only."
+                            f'and cultural context. Return JSON {{"fits": true|false}} only.'
                         )
                         r = await client.chat.completions.create(
                             model="gpt-4o-mini",  # keeping mini for cost — flip to gpt-4o for ceiling test
                             messages=[
-                                {"role": "system", "content": (
-                                    "You decide if songs fit host vibe instructions for a party. "
-                                    "Be decisive and use cultural/musical knowledge. "
-                                    "Return JSON only."
-                                )},
+                                {
+                                    "role": "system",
+                                    "content": (
+                                        "You decide if songs fit host vibe instructions for a party. "
+                                        "Be decisive and use cultural/musical knowledge. "
+                                        "Return JSON only."
+                                    ),
+                                },
                                 {"role": "user", "content": msg},
                             ],
                             response_format={"type": "json_object"},
                             max_completion_tokens=20,
                         )
-                        return key, bool(json.loads(r.choices[0].message.content).get("fits", False))
+                        return key, bool(
+                            json.loads(r.choices[0].message.content).get("fits", False)
+                        )
                     except Exception:
                         return key, None
 
@@ -840,8 +953,11 @@ class TieredJudge(Approach):
 
     Pure-vibe prompts (empty `required_*`) still go through embed+LLM fallback.
     """
+
     def __init__(self):
-        super().__init__(key="tiered_judge", name="Tiered LLM judge (hard-filter-pass = accept)")
+        super().__init__(
+            key="tiered_judge", name="Tiered LLM judge (hard-filter-pass = accept)"
+        )
         self.lo = 0.15
         self.hi = 0.55
         self.cache_path = FIXTURE_DIR / "llm_judge_cache.json"
@@ -859,7 +975,9 @@ class TieredJudge(Approach):
         if not _passes_hard_filters(song, filters, tags):
             return False
 
-        has_required = bool(filters.get("required_tags") or filters.get("required_artists"))
+        has_required = bool(
+            filters.get("required_tags") or filters.get("required_artists")
+        )
         if has_required:
             # Hard filter is sufficient evidence — accept.
             return True
@@ -879,4 +997,16 @@ class TieredJudge(Approach):
         return final >= 0.45
 
 
-APPROACHES = [Baseline(), WithBlurb(), BlurbPlusRequired(), ExemplarCentroid(), Hybrid(), HybridV2(), LLMJudgeFallback(), WideGrayJudge(), AllLLMJudge(), RichContextJudge(), TieredJudge()]
+APPROACHES = [
+    Baseline(),
+    WithBlurb(),
+    BlurbPlusRequired(),
+    ExemplarCentroid(),
+    Hybrid(),
+    HybridV2(),
+    LLMJudgeFallback(),
+    WideGrayJudge(),
+    AllLLMJudge(),
+    RichContextJudge(),
+    TieredJudge(),
+]

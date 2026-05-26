@@ -63,9 +63,12 @@ class User(SQLModel, table=True):
 
     @classmethod
     def _create_from(cls, profile: dict, email: str) -> "User":
-        return cls(spotify_id=profile["id"], email=email,
-                   display_name=profile.get("display_name") or "",
-                   is_admin=cls._is_seed_admin(email))
+        return cls(
+            spotify_id=profile["id"],
+            email=email,
+            display_name=profile.get("display_name") or "",
+            is_admin=cls._is_seed_admin(email),
+        )
 
     @staticmethod
     def _update_from(user: "User", profile: dict, email: str) -> None:
@@ -80,6 +83,7 @@ class User(SQLModel, table=True):
     @staticmethod
     def _is_seed_admin(email: str) -> bool:
         from os import environ
+
         return bool(email) and email == environ.get("ADMIN_EMAIL", "").lower()
 
     @classmethod

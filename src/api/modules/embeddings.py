@@ -16,11 +16,14 @@ def _get_client() -> AsyncOpenAI:
 
 async def embed(text: str) -> list[float]:
     from api.modules.metrics import record_ai_call
+
     r = await _get_client().embeddings.create(
         model="text-embedding-3-small",
         input=text,
     )
-    await record_ai_call("embedding", r.usage.total_tokens if r.usage else len(text) // 4)
+    await record_ai_call(
+        "embedding", r.usage.total_tokens if r.usage else len(text) // 4
+    )
     return r.data[0].embedding
 
 

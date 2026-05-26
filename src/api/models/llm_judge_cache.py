@@ -16,7 +16,9 @@ class LLMJudgeCache(SQLModel, table=True):
     @classmethod
     async def lookup(cls, instruction_id: str, track_id: str, db) -> "bool | None":
         result = await db.execute(
-            select(cls).where(cls.instruction_id == instruction_id, cls.track_id == track_id)
+            select(cls).where(
+                cls.instruction_id == instruction_id, cls.track_id == track_id
+            )
         )
         row = result.scalars().first()
         return row.fits if row else None

@@ -37,11 +37,11 @@ def _accuracy(approach, fx, labels, songs_by_id, prompts_by_id):
 
 
 _FIXTURE_SOURCE = {
-    "baseline":       "baseline",
-    "blurb":          "blurb",
+    "baseline": "baseline",
+    "blurb": "blurb",
     "blurb_required": "blurb",
-    "exemplar":       "exemplar",
-    "llm_judge":      "exemplar",
+    "exemplar": "exemplar",
+    "llm_judge": "exemplar",
 }
 
 
@@ -60,9 +60,9 @@ def _load_fixture(key):
 @pytest.fixture(scope="module")
 def dataset():
     return {
-        "labels":   _load_csv("labels.csv"),
-        "songs":    {s["id"]: s for s in _load_csv("songs.csv")},
-        "prompts":  {p["id"]: p for p in _load_csv("prompts.csv")},
+        "labels": _load_csv("labels.csv"),
+        "songs": {s["id"]: s for s in _load_csv("songs.csv")},
+        "prompts": {p["id"]: p for p in _load_csv("prompts.csv")},
     }
 
 
@@ -70,11 +70,18 @@ def dataset():
 def test_approach_meets_threshold(key, class_name, min_acc, dataset):
     fx = _load_fixture(key)
     if fx is None:
-        pytest.skip(f"fixture {key}.json missing — run `python eval/run_eval.py` to populate")
+        pytest.skip(
+            f"fixture {key}.json missing — run `python eval/run_eval.py` to populate"
+        )
     from approaches import APPROACHES
+
     approach = next(a for a in APPROACHES if a.key == key)
-    acc = _accuracy(approach, fx, dataset["labels"], dataset["songs"], dataset["prompts"])
-    assert acc >= min_acc, f"{class_name} accuracy {acc:.1%} fell below floor {min_acc:.0%}"
+    acc = _accuracy(
+        approach, fx, dataset["labels"], dataset["songs"], dataset["prompts"]
+    )
+    assert (
+        acc >= min_acc
+    ), f"{class_name} accuracy {acc:.1%} fell below floor {min_acc:.0%}"
 
 
 def test_winner_above_95(dataset):
@@ -82,7 +89,10 @@ def test_winner_above_95(dataset):
     if fx is None:
         pytest.skip("llm_judge fixtures missing")
     from approaches import LLMJudgeFallback
-    acc = _accuracy(LLMJudgeFallback(), fx, dataset["labels"], dataset["songs"], dataset["prompts"])
+
+    acc = _accuracy(
+        LLMJudgeFallback(), fx, dataset["labels"], dataset["songs"], dataset["prompts"]
+    )
     assert acc >= 0.95, f"Winning approach dropped to {acc:.1%} (was 95.2%)"
 
 
@@ -91,6 +101,7 @@ def test_no_prompt_drops_below_40_percent(dataset):
     if fx is None:
         pytest.skip("llm_judge fixtures missing")
     from approaches import LLMJudgeFallback
+
     approach = LLMJudgeFallback()
     per_prompt = defaultdict(lambda: [0, 0])
     for row in dataset["labels"]:
